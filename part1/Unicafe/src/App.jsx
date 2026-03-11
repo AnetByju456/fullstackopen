@@ -1,7 +1,15 @@
 import { useState } from 'react'
 
-const Statistics = (props) => {
-  const {good,neutral,bad} = props
+const StatisticLine = ({text,value}) => {
+  return (
+    <tr>
+      <td>{text}</td>
+      <td>{value} </td>
+    </tr>
+  )
+}
+const Statistics = ({good,neutral,bad}) => {
+  
   const total = good + neutral + bad
   const average = total === 0 ? 0 : (good - bad) / total
   const positive = total === 0 ? 0 : (good / total) * 100
@@ -11,14 +19,16 @@ const Statistics = (props) => {
   }
 
   return (
-    <div>
-      <p>Good: {good}</p>
-      <p>Neutral: {neutral}</p>
-      <p>Bad: {bad}</p>
-      <p>Total: {total}</p>
-      <p>Average: {average}</p>
-      <p>Positive: {positive} %</p>
-    </div>
+    <table>
+      <tbody>
+      <StatisticLine text="good" value={good} />
+      <StatisticLine text="neutral" value={neutral} />
+      <StatisticLine text="bad" value={bad} />
+      <StatisticLine text="total" value={total} />
+      <StatisticLine text="average" value={average} />
+      <StatisticLine text="positive" value={positive + "%"} />
+     </tbody>
+    </table>
   )
 }
 
