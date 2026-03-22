@@ -1,8 +1,16 @@
 const express = require('express')
-const app = express()
+const morgan = require('morgan')   
 
 
 app.use(express.json())
+
+
+morgan.token('body', (req) => {
+  return req.method === 'POST' ? JSON.stringify(req.body) : ''
+})
+
+
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
 const PORT = 3001
 
@@ -30,7 +38,7 @@ app.get('/info', (req, res) => {
   `)
 })
 
-
+/
 app.get('/api/persons/:id', (req, res) => {
   const id = req.params.id
   const person = persons.find(p => p.id === id)
@@ -45,7 +53,6 @@ app.get('/api/persons/:id', (req, res) => {
 
 app.delete('/api/persons/:id', (req, res) => {
   const id = req.params.id
-
   persons = persons.filter(p => p.id !== id)
 
   res.status(204).end()
@@ -55,7 +62,6 @@ app.delete('/api/persons/:id', (req, res) => {
 app.post('/api/persons', (req, res) => {
   const body = req.body
 
-  
   if (!body.name || !body.number) {
     return res.status(400).json({
       error: 'name or number missing'
