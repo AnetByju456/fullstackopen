@@ -1,95 +1,114 @@
 require('dotenv').config()
 const express = require('express')
 const cors = require('cors')
+const mongoose = require('mongoose')
 const Person = require('./models/person')
 
 const app = express()
 
+// 🔹 MongoDB connection
+mongoose.set('strictQuery', false)
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => console.log('connected to MongoDB'))
+  .catch(err => console.log('error connecting to MongoDB:', err.message))
+
+// 🔹 middleware
 app.use(cors())
 app.use(express.json())
 app.use(express.static('dist'))
 
-// ✅ GET all (3.13)
-app.get('/api/persons', (request, response) => {
+// 🔹 request logger
+app.use((req, res, next) => {
+  console.log(req.method, req.path, req.body)
+  next()
+})
+
+// ================= ROUTES =================
+
+// ✅ GET all persons
+app.get('/api/persons', (req, res) => {
   Person.find({}).then(persons => {
-    response.json(persons)
+    res.json(persons)
   })
 })
 
-// ✅ GET one
-app.get('/api/persons/:id', (request, response, next) => {
-  Person.findById(request.params.id)
+// ✅ GET single person
+app.get('/api/persons/:id', (req, res, next) => {
+  Person.findById(req.params.id)
     .then(person => {
       if (person) {
-        response.json(person)
+        res.json(person)
       } else {
-        response.status(404).end()
+        res.status(404).end()
       }
     })
     .catch(error => next(error))
 })
 
-// ✅ DELETE
-app.delete('/api/persons/:id', (request, response, next) => {
-  Person.findByIdAndDelete(request.params.id)
-    .then(() => {
-      response.status(204).end()
-    })
+// ✅ INFO route (3.18)
+app.get('/info', (req, res) => {
+  Person.countDocuments({}).then(count => {
+    res.send(`
+      <p>Phonebook has info for ${count} people</p>
+      <p>${new Date()}</p>
+    `)
+  })
+})
+
+// ✅ ADD person
+app.post('/api/persons', (req, res, next) => {
+  const { name, number } = req.body
+
+  const person = new Person({ name, number })
+
+  person.save()
+    .then(savedPerson => res.json(savedPerson))
     .catch(error => next(error))
 })
 
-// ✅ POST (3.14)
-app.post('/api/persons', (request, response) => {
-  const body = request.body
-
-  if (!body.name || !body.number) {
-    return response.status(400).json({
-      error: 'name or number missing'
-    })
-  }
-
-  const person = new Person({
-    name: body.name,
-    number: body.number,
-  })
-
-  person.save().then(savedPerson => {
-    response.json(savedPerson)
-  })
+// ✅ DELETE person
+app.delete('/api/persons/:id', (req, res, next) => {
+  Person.findByIdAndDelete(req.params.id)
+    .then(() => res.status(204).end())
+    .catch(error => next(error))
 })
 
-// ✅ PUT (update number)
-app.put('/api/persons/:id', (request, response, next) => {
-  const body = request.body
-
-  const updatedData = {
-    name: body.name,
-    number: body.number,
-  }
+// ✅ UPDATE number (3.17)
+app.put('/api/persons/:id', (req, res, next) => {
+  const { number } = req.body
 
   Person.findByIdAndUpdate(
-    request.params.id,
-    updatedData,
-    { new: true }
+    req.params.id,
+    { number },
+    { new: true, runValidators: true, context: 'query' }
   )
-    .then(updatedPerson => {
-      response.json(updatedPerson)
-    })
+    .then(updatedPerson => res.json(updatedPerson))
     .catch(error => next(error))
 })
 
-// ✅ Error handler (IMPORTANT)
-const errorHandler = (error, request, response, next) => {
+// ================= ERROR HANDLER (3.16) =================
+
+const errorHandler = (error, req, res, next) => {
   console.error(error.message)
 
   if (error.name === 'CastError') {
-    return response.status(400).json({ error: 'malformatted id' })
+    return res.status(400).json({ error: 'malformatted id' })
+  }
+
+  if (error.name === 'ValidationError') {
+    return res.status(400).json({ error: error.message })
+  }
+
+  if (error.name === 'MongoServerError' && error.code === 11000) {
+    return res.status(400).json({ error: 'name must be unique' })
   }
 
   next(error)
 }
 
 app.use(errorHandler)
+
+// ================= SERVER =================
 
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
