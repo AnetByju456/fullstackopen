@@ -6,18 +6,18 @@ const Person = require('./models/person')
 
 const app = express()
 
-// 🔹 MongoDB connection
+// 🔹 MongoDB
 mongoose.set('strictQuery', false)
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log('connected to MongoDB'))
-  .catch(err => console.log('error connecting to MongoDB:', err.message))
+  .catch(err => console.log('MongoDB error:', err.message))
 
-// 🔹 middleware
+// 🔹 Middleware
 app.use(cors())
 app.use(express.json())
 app.use(express.static('dist'))
 
-// 🔹 request logger
+// 🔹 Logger
 app.use((req, res, next) => {
   console.log(req.method, req.path, req.body)
   next()
@@ -25,27 +25,19 @@ app.use((req, res, next) => {
 
 // ================= ROUTES =================
 
-// ✅ GET all persons
+// GET all
 app.get('/api/persons', (req, res) => {
-  Person.find({}).then(persons => {
-    res.json(persons)
-  })
+  Person.find({}).then(persons => res.json(persons))
 })
 
-// ✅ GET single person
+// GET one
 app.get('/api/persons/:id', (req, res, next) => {
   Person.findById(req.params.id)
-    .then(person => {
-      if (person) {
-        res.json(person)
-      } else {
-        res.status(404).end()
-      }
-    })
+    .then(person => person ? res.json(person) : res.status(404).end())
     .catch(error => next(error))
 })
 
-// ✅ INFO route (3.18)
+// INFO
 app.get('/info', (req, res) => {
   Person.countDocuments({}).then(count => {
     res.send(`
@@ -55,25 +47,23 @@ app.get('/info', (req, res) => {
   })
 })
 
-// ✅ ADD person
+// POST
 app.post('/api/persons', (req, res, next) => {
-  const { name, number } = req.body
-
-  const person = new Person({ name, number })
+  const person = new Person(req.body)
 
   person.save()
-    .then(savedPerson => res.json(savedPerson))
+    .then(saved => res.json(saved))
     .catch(error => next(error))
 })
 
-// ✅ DELETE person
+// DELETE
 app.delete('/api/persons/:id', (req, res, next) => {
   Person.findByIdAndDelete(req.params.id)
     .then(() => res.status(204).end())
     .catch(error => next(error))
 })
 
-// ✅ UPDATE number (3.17)
+// UPDATE (IMPORTANT: validators ON)
 app.put('/api/persons/:id', (req, res, next) => {
   const { number } = req.body
 
@@ -82,11 +72,11 @@ app.put('/api/persons/:id', (req, res, next) => {
     { number },
     { new: true, runValidators: true, context: 'query' }
   )
-    .then(updatedPerson => res.json(updatedPerson))
+    .then(updated => res.json(updated))
     .catch(error => next(error))
 })
 
-// ================= ERROR HANDLER (3.16) =================
+// ================= ERROR HANDLER =================
 
 const errorHandler = (error, req, res, next) => {
   console.error(error.message)

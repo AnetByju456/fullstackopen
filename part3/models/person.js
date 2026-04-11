@@ -1,5 +1,6 @@
 const mongoose = require('mongoose')
 const uniqueValidator = require('mongoose-unique-validator').default
+
 const personSchema = new mongoose.Schema({
   name: {
     type: String,
@@ -10,21 +11,20 @@ const personSchema = new mongoose.Schema({
   number: {
     type: String,
     required: [true, 'Number is required'],
-    minlength: [8, 'Number must be at least 8 digits long'],
+    minlength: [8, 'Number must be at least 8 characters long'],
     validate: {
       validator: function(v) {
-        return /\d{2,3}-\d+/.test(v)
+        return /^\d{2,3}-\d+$/.test(v)
       },
-      message: props => `${props.value} is not a valid phone number!`
+      message: props => `${props.value} is not a valid phone number`
     }
   }
 })
 
 personSchema.plugin(uniqueValidator)
 
-// format returned JSON
 personSchema.set('toJSON', {
-  transform: (document, returnedObject) => {
+  transform: (doc, returnedObject) => {
     returnedObject.id = returnedObject._id.toString()
     delete returnedObject._id
     delete returnedObject.__v
