@@ -1,19 +1,21 @@
 const express = require('express')
-const morgan = require('morgan')   
+const app = express()   // ✅ FIX: create app
+const cors = require('cors')
+app.use(cors())
+const morgan = require('morgan')
 
-
+// Middleware
 app.use(express.json())
 
-
+// Morgan custom token
 morgan.token('body', (req) => {
   return req.method === 'POST' ? JSON.stringify(req.body) : ''
 })
 
-
+// Morgan setup
 app.use(morgan(':method :url :status :res[content-length] - :response-time ms :body'))
 
 const PORT = 3001
-
 
 let persons = [
   { id: "1", name: "Arto Hellas", number: "040-123456" },
@@ -22,12 +24,12 @@ let persons = [
   { id: "4", name: "Mary Poppendieck", number: "39-23-6423122" }
 ]
 
-
+// GET all
 app.get('/api/persons', (req, res) => {
   res.json(persons)
 })
 
-
+// INFO
 app.get('/info', (req, res) => {
   const count = persons.length
   const time = new Date()
@@ -38,7 +40,7 @@ app.get('/info', (req, res) => {
   `)
 })
 
-/
+// GET by id
 app.get('/api/persons/:id', (req, res) => {
   const id = req.params.id
   const person = persons.find(p => p.id === id)
@@ -50,7 +52,7 @@ app.get('/api/persons/:id', (req, res) => {
   }
 })
 
-
+// DELETE
 app.delete('/api/persons/:id', (req, res) => {
   const id = req.params.id
   persons = persons.filter(p => p.id !== id)
@@ -58,7 +60,7 @@ app.delete('/api/persons/:id', (req, res) => {
   res.status(204).end()
 })
 
-
+// POST
 app.post('/api/persons', (req, res) => {
   const body = req.body
 
@@ -87,7 +89,7 @@ app.post('/api/persons', (req, res) => {
   res.json(newPerson)
 })
 
-
+// START SERVER
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })
