@@ -1,15 +1,17 @@
 const mongoose = require('mongoose')
 
-// get password from command line
+// arguments from command line
 const password = process.argv[2]
-
-const url = `mongodb+srv://anet_db_user:<db_password>@book1.vbd6jin.mongodb.net/?appName=book1`
+const name = process.argv[3]
+const number = process.argv[4]
 
 if (!password) {
   console.log('give password as argument')
   process.exit(1)
 }
 
+// your MongoDB connection URL
+const url = `mongodb+srv://anet_db_user:${password}@book1.vbd6jin.mongodb.net/phonebookApp?retryWrites=true&w=majority`
 
 mongoose.set('strictQuery', false)
 mongoose.connect(url)
@@ -20,11 +22,10 @@ const personSchema = new mongoose.Schema({
   number: String,
 })
 
-// model
 const Person = mongoose.model('Person', personSchema)
 
-// 📌 CASE 1: Only password → list all
-if (process.argv.length === 3) {
+// IF ONLY PASSWORD → LIST ALL ENTRIES
+if (!name && !number) {
   console.log('phonebook:')
 
   Person.find({}).then(result => {
@@ -33,20 +34,16 @@ if (process.argv.length === 3) {
     })
     mongoose.connection.close()
   })
-}
 
-// 📌 CASE 2: Add new person
-if (process.argv.length === 5) {
-  const name = process.argv[3]
-  const number = process.argv[4]
-
+// IF ADDING NEW ENTRY
+} else {
   const person = new Person({
     name: name,
     number: number,
   })
 
   person.save().then(result => {
-    console.log(`added ${result.name} number ${result.number} to phonebook`)
+    console.log(`added ${name} number ${number} to phonebook`)
     mongoose.connection.close()
   })
 }
