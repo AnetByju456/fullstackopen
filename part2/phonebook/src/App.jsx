@@ -1,5 +1,4 @@
-import { useState, useEffect } from 'react'
-import axios from 'axios'
+import { useEffect, useState } from 'react'
 
 import Filter from './components/Filter'
 import Notification from './components/Notification'
@@ -15,7 +14,7 @@ const App = () => {
   const [notification, setNotification] = useState({ message: null })
 
   useEffect(() => {
-    personService.getAll().then(initialPersons => {
+    personService.getAll().then((initialPersons) => {
       setPersons(initialPersons)
     })
   }, [])
@@ -38,17 +37,16 @@ const App = () => {
 
   const updatePerson = (person) => {
     const ok = window.confirm(
-      `${person.name} is already added to phonebook, replace the old number with a new one?`
+      `${newName} is already added to phonebook, replace the old number with a new one?`
     )
-
     if (ok) {
-      const updatedPerson = { ...person, number: newNumber }
-
       personService
-        .update(person.id, updatedPerson)
-        .then(returnedPerson => {
-          setPersons(persons.map(p => p.id !== person.id ? p : returnedPerson))
-          notifyWith(`Phonenumber of ${returnedPerson.name} updated!`)
+        .update({ ...person, number: newNumber })
+        .then((updatedPerson) => {
+          setPersons(
+            persons.map((p) => (p.id !== person.id ? p : updatedPerson))
+          )
+          notifyWith(`Phonenumber of ${updatedPerson.name} updated!`)
           clearForm()
         })
         .catch(() => {
@@ -56,29 +54,23 @@ const App = () => {
             `Information of ${person.name} has already been removed from server`,
             true
           )
-          setPersons(persons.filter(p => p.id !== person.id))
+          setPersons(persons.filter((p) => p.name !== person.name))
         })
     }
   }
 
   const onAddNew = (event) => {
     event.preventDefault()
-
-    const existingPerson = persons.find(p => p.name === newName)
+    const existingPerson = persons.find((p) => p.name === newName)
 
     if (existingPerson) {
       updatePerson(existingPerson)
       return
     }
 
-    const newPerson = {
-      name: newName,
-      number: newNumber
-    }
-
     personService
-      .create(newPerson)
-      .then(createdPerson => {
+      .create({ name: newName, number: newNumber })
+      .then((createdPerson) => {
         setPersons(persons.concat(createdPerson))
         notifyWith(`Added ${createdPerson.name}`)
         clearForm()
@@ -86,22 +78,19 @@ const App = () => {
   }
 
   const onRemove = (person) => {
-    const ok = window.confirm(`Delete ${person.name}?`)
-
+    const ok = window.confirm(`Delete ${person.name} ?`)
     if (ok) {
       personService
         .remove(person.id)
-        .then(() => {
-          setPersons(persons.filter(p => p.id !== person.id))
-          notifyWith(`Deleted ${person.name}`)
-        })
+        .then(() => setPersons(persons.filter((p) => p.id !== person.id)))
+
+      notifyWith(`Deleted ${person.name}`)
     }
   }
 
   return (
     <div>
       <h1>Phonebook</h1>
-
       <Notification notification={notification} />
       <Filter filter={filter} setFilter={setFilter} />
 
