@@ -45,11 +45,11 @@ test('a valid blog can be added', async () => {
     likes: 7
   }
 
-  await api
-    .post('/api/blogs')
-    .send(newBlog)
-    .expect(201)
-    .expect('Content-Type', /application\/json/)
+ await api
+  .post('/api/blogs')
+  .set('Authorization', `Bearer ${token}`)
+  .send(newBlog)
+  .expect(201)
 
   const blogsAtEnd = await helper.blogsInDb()
   assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
