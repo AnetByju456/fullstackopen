@@ -1,75 +1,70 @@
-const dummy = (blogs) => {
+const dummy = blogs => {
   return 1
 }
 
-const totalLikes = (blogs) => {
-  if (blogs.length === 0) return 0
-
+const totalLikes = blogs => {
   return blogs.reduce((sum, blog) => sum + blog.likes, 0)
 }
 
-const favoriteBlog = (blogs) => {
-  if (blogs.length === 0) return null
-
-  return blogs.reduce((favorite, blog) => {
-    return blog.likes > favorite.likes ? blog : favorite
-  })
+const favoriteBlog = blogs => {
+  return blogs.reduce(
+    (favorite, blog) => (favorite.likes > blog.likes ? favorite : blog),
+    {}
+  )
 }
 
-const mostBlogs = (blogs) => {
-  if (blogs.length === 0) return null
+const mostBlogs = blogs => {
+  if (!blogs.length) {
+    return null
+  }
 
-  const authorCount = {}
+  const blogsPerAuthor = blogs.reduce((acc, blog) => {
+    acc[blog.author] = (acc[blog.author] || 0) + 1
+    return acc
+  }, {})
 
-  blogs.forEach(blog => {
-    authorCount[blog.author] = (authorCount[blog.author] || 0) + 1
-  })
+  let maxAuthor = Object.keys(blogsPerAuthor)[0]
 
-  let maxAuthor = null
-  let maxBlogs = 0
-
-  for (let author in authorCount) {
-    if (authorCount[author] > maxBlogs) {
-      maxBlogs = authorCount[author]
+  for (const author in blogsPerAuthor) {
+    if (blogsPerAuthor[author] > blogsPerAuthor[maxAuthor]) {
       maxAuthor = author
     }
   }
 
   return {
     author: maxAuthor,
-    blogs: maxBlogs
+    blogs: blogsPerAuthor[maxAuthor]
   }
 }
 
-const mostLikes = (blogs) => {
-  if (blogs.length === 0) return null
+const mostLikes = blogs => {
+  if (!blogs.length) {
+    return null
+  }
 
-  const authorLikes = {}
+  const likesPerAuthor = blogs.reduce((acc, blog) => {
+    acc[blog.author] = (acc[blog.author] || 0) + blog.likes
+    return acc
+  }, {})
 
-  blogs.forEach(blog => {
-    authorLikes[blog.author] = (authorLikes[blog.author] || 0) + blog.likes
-  })
+  let maxAuthor = Object.keys(likesPerAuthor)[0]
 
-  let maxAuthor = null
-  let maxLikes = 0
-
-  for (let author in authorLikes) {
-    if (authorLikes[author] > maxLikes) {
-      maxLikes = authorLikes[author]
+  for (const author in likesPerAuthor) {
+    if (likesPerAuthor[author] > likesPerAuthor[maxAuthor]) {
       maxAuthor = author
     }
   }
 
   return {
     author: maxAuthor,
-    likes: maxLikes
+    likes: likesPerAuthor[maxAuthor]
   }
 }
 
 module.exports = {
   dummy,
-  totalLikes,
   favoriteBlog,
   mostBlogs,
-  mostLikes
+  mostLikes,
+  totalLikes
 }
