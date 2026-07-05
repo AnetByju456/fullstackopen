@@ -84,17 +84,24 @@ const App = () => {
   }
 
   const onRemove = person => {
-    const ok = window.confirm(`Delete ${person.name} ?`)
-    if (ok) {
-      personService
-        .remove(person.id)
-        .then(() =>
-          setPersons(persons.filter(p => p.id !== person.id))
-        )
+  const ok = window.confirm(`Delete ${person.name}?`)
 
-      notifyWith(`Deleted ${person.name}`)
-    }
+  if (ok) {
+    personService
+      .remove(person.id)
+      .then(() => {
+        setPersons(persons.filter(p => p.id !== person.id))
+        notifyWith(`Deleted ${person.name}`)
+      })
+      .catch(() => {
+        notifyWith(
+          `Information of ${person.name} has already been removed from server`,
+          true
+        )
+        setPersons(persons.filter(p => p.id !== person.id))
+      })
   }
+}
 
   return (
     <div>

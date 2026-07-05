@@ -38,7 +38,7 @@ describe('when there are initially some blogs saved', () => {
   test('right amount of blogs are returned', async () => {
     const result = await api
       .get('/api/blogs')
-      .set({ Authorization: `Bearer ${token}` })
+      .set('Authorization', `Bearer ${token}`)
     assert.strictEqual(result.body.length, helper.initialBlogs.length)
   })
 
@@ -58,7 +58,7 @@ describe('when there are initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -79,7 +79,7 @@ describe('when there are initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -122,7 +122,7 @@ describe('when there are initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(400)
     })
@@ -136,7 +136,7 @@ describe('when there are initially some blogs saved', () => {
 
       await api
         .post('/api/blogs')
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .send(newBlog)
         .expect(400)
     })
@@ -144,12 +144,12 @@ describe('when there are initially some blogs saved', () => {
 
   describe('deletion of a blog', () => {
     test('succeeds with status code 204 if id is valid', async () => {
-      blogsAtStart = await helper.blogsInDb()
+      const blogsAtStart = await helper.blogsInDb()
       const blogToDelete = blogsAtStart[0]
 
       await api
         .delete(`/api/blogs/${blogToDelete.id}`)
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .expect(204)
 
       const blogsAtEnd = await helper.blogsInDb()
@@ -174,7 +174,7 @@ describe('when there are initially some blogs saved', () => {
 
       await api
         .put(`/api/blogs/${blogToUpdate.id}`)
-        .set({ Authorization: `Bearer ${token}` })
+        .set('Authorization', `Bearer ${token}`)
         .send(editedBlog)
         .expect(200)
 
@@ -191,3 +191,4 @@ describe('when there are initially some blogs saved', () => {
 after(async () => {
   await mongoose.connection.close()
 })
+

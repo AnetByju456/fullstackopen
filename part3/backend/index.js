@@ -2,7 +2,7 @@ require('dotenv').config()
 const express = require('express')
 const morgan = require('morgan')
 const Person = require('./models/person')
-
+const cors = require('cors')
 const app = express()
 
 const errorHandler = (error, request, response, next) => {
@@ -18,7 +18,7 @@ const errorHandler = (error, request, response, next) => {
 }
 
 morgan.token('body', req => JSON.stringify(req.body))
-
+app.use(cors())
 app.use(express.static('dist'))
 app.use(express.json())
 app.use(

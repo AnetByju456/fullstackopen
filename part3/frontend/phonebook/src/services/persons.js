@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const baseUrl = 'http://localhost:3001/persons'
+const baseUrl = '/api/persons'
 
 const getAll = () => {
   const request = axios.get(baseUrl)
@@ -18,10 +18,10 @@ const remove = (id) => {
   return request.then((response) => response.data)
 }
 
-const update = (personObject) => {
-  const url = `${baseUrl}/${personObject.id}`
-  const request = axios.put(url, personObject)
-  return request.then((response) => response.data)
+const update = (id, personObject) => {
+  return axios
+    .put(`${baseUrl}/${id}`, personObject)
+    .then(response => response.data)
 }
 
 export default { getAll, create, remove, update }

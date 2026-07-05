@@ -26,3 +26,4 @@ const PersonForm = ({
   </form>
 )
 
+export default PersonForm

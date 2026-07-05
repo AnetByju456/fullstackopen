@@ -14,7 +14,7 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
   const user = request.user
   const blog = new Blog(request.body)
 
-  blog.likes = blog.likes | 0
+  blog.likes = blog.likes ?? 0
   blog.user = user._id
 
   if (!blog.title || !blog.url) {
@@ -41,8 +41,11 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
     return response.status(403).json({ error: 'user not authorized' })
   }
 
-  user.blogs = user.blogs.filter(b => b.id.toString() !== blog.id.toString())
+  user.blogs = user.blogs.filter(
+    b => b.toString() !== blog.id.toString()
+  )
 
+  await user.save()
   await blog.deleteOne()
   response.status(204).end()
 })
