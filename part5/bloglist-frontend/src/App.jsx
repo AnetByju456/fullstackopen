@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react'
 import LoginForm from './components/LoginForm'
 import BlogList from './components/BlogList'
 import BlogForm from './components/BlogForm'
+import Notification from './components/Notification'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
+  const [message, setMessage] = useState(null)
 
   useEffect(() => {
     blogService.getAll().then(blogs => setBlogs(blogs))
@@ -22,6 +24,13 @@ const App = () => {
     }
   }, [])
 
+  const showMessage = (text) => {
+    setMessage(text)
+    setTimeout(() => {
+      setMessage(null)
+    }, 5000)
+  }
+
   const handleLogin = async (credentials) => {
     try {
       const loggedUser = await loginService.login(credentials)
@@ -30,8 +39,9 @@ const App = () => {
       )
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
+      showMessage(`welcome back, ${loggedUser.name}`)
     } catch (exception) {
-      console.log('wrong credentials')
+      showMessage('wrong username or password')
     }
   }
 
@@ -42,16 +52,27 @@ const App = () => {
   }
 
   const createBlog = async (blogObject) => {
-    const newBlog = await blogService.create(blogObject)
-    setBlogs(blogs.concat(newBlog))
+    try {
+      const newBlog = await blogService.create(blogObject)
+      setBlogs(blogs.concat(newBlog))
+      showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
+    } catch (exception) {
+      showMessage('creating the blog failed')
+    }
   }
 
   if (user === null) {
-    return <LoginForm handleLogin={handleLogin} />
+    return (
+      <div>
+        <Notification message={message} />
+        <LoginForm handleLogin={handleLogin} />
+      </div>
+    )
   }
 
   return (
     <div>
+      <Notification message={message} />
       <BlogList blogs={blogs} user={user} />
       <button onClick={handleLogout}>logout</button>
       <BlogForm createBlog={createBlog} />
