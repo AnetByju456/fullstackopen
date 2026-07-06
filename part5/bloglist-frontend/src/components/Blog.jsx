@@ -17,16 +17,16 @@ const Blog = ({ blog, user, handleLike, handleDelete }) => {
 
   return (
     <div style={blogStyle} className="blog">
-      <div>
+      <div className="blogSummary">
         {blog.title} {blog.author}
         <button onClick={toggleDetails}>
           {detailsVisible ? 'hide' : 'view'}
         </button>
       </div>
       {detailsVisible && (
-        <div>
-          <div>{blog.url}</div>
-          <div>
+        <div className="blogDetails">
+          <div className="blogUrl">{blog.url}</div>
+          <div className="blogLikes">
             likes {blog.likes}
             <button onClick={() => handleLike(blog)}>like</button>
           </div>
