@@ -69,10 +69,39 @@ const App = () => {
     )
   }
 
+  const handleLike = async (blog) => {
+    const updatedBlog = {
+      user: blog.user ? blog.user.id : null,
+      likes: blog.likes + 1,
+      author: blog.author,
+      title: blog.title,
+      url: blog.url,
+    }
+
+    try {
+      const returnedBlog = await blogService.update(blog.id, updatedBlog)
+      setBlogs(blogs.map(b => b.id !== blog.id ? b : returnedBlog))
+    } catch (exception) {
+      showMessage('updating the blog failed')
+    }
+  }
+
+  const handleDelete = async (blog) => {
+    if (window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
+      try {
+        await blogService.remove(blog.id)
+        setBlogs(blogs.filter(b => b.id !== blog.id))
+        showMessage(`blog "${blog.title}" removed`)
+      } catch (exception) {
+        showMessage('removing the blog failed')
+      }
+    }
+  }
+
   return (
     <div>
       <Notification message={message} />
-      <BlogList blogs={blogs} user={user} />
+      <BlogList blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
       <button onClick={handleLogout}>logout</button>
       <Togglable buttonLabel="create new blog" ref={blogFormRef}>
         <BlogForm createBlog={createBlog} />
