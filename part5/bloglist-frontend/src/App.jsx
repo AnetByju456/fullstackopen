@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import LoginForm from './components/LoginForm'
 import BlogList from './components/BlogList'
+import BlogForm from './components/BlogForm'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 
@@ -12,7 +13,6 @@ const App = () => {
     blogService.getAll().then(blogs => setBlogs(blogs))
   }, [])
 
-  // On first load, check if a logged-in user is already saved in localStorage
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
     if (loggedUserJSON) {
@@ -25,7 +25,6 @@ const App = () => {
   const handleLogin = async (credentials) => {
     try {
       const loggedUser = await loginService.login(credentials)
-
       window.localStorage.setItem(
         'loggedBlogappUser', JSON.stringify(loggedUser)
       )
@@ -42,6 +41,11 @@ const App = () => {
     blogService.setToken(null)
   }
 
+  const createBlog = async (blogObject) => {
+    const newBlog = await blogService.create(blogObject)
+    setBlogs(blogs.concat(newBlog))
+  }
+
   if (user === null) {
     return <LoginForm handleLogin={handleLogin} />
   }
@@ -50,6 +54,7 @@ const App = () => {
     <div>
       <BlogList blogs={blogs} user={user} />
       <button onClick={handleLogout}>logout</button>
+      <BlogForm createBlog={createBlog} />
     </div>
   )
 }
