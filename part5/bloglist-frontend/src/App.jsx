@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import LoginForm from './components/LoginForm'
 import BlogList from './components/BlogList'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
+import Togglable from './components/Togglable'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 
@@ -10,6 +11,7 @@ const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
   const [message, setMessage] = useState(null)
+  const blogFormRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs => setBlogs(blogs))
@@ -26,17 +28,13 @@ const App = () => {
 
   const showMessage = (text) => {
     setMessage(text)
-    setTimeout(() => {
-      setMessage(null)
-    }, 5000)
+    setTimeout(() => setMessage(null), 5000)
   }
 
   const handleLogin = async (credentials) => {
     try {
       const loggedUser = await loginService.login(credentials)
-      window.localStorage.setItem(
-        'loggedBlogappUser', JSON.stringify(loggedUser)
-      )
+      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(loggedUser))
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
       showMessage(`welcome back, ${loggedUser.name}`)
@@ -53,6 +51,7 @@ const App = () => {
 
   const createBlog = async (blogObject) => {
     try {
+      blogFormRef.current.toggleVisibility()
       const newBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(newBlog))
       showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
@@ -75,7 +74,9 @@ const App = () => {
       <Notification message={message} />
       <BlogList blogs={blogs} user={user} />
       <button onClick={handleLogout}>logout</button>
-      <BlogForm createBlog={createBlog} />
+      <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+        <BlogForm createBlog={createBlog} />
+      </Togglable>
     </div>
   )
 }

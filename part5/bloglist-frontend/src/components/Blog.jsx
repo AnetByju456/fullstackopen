@@ -1,0 +1,35 @@
+import { useState } from 'react'
+
+const Blog = ({ blog }) => {
+  const [detailsVisible, setDetailsVisible] = useState(false)
+
+  const blogStyle = {
+    paddingTop: 10,
+    paddingLeft: 2,
+    border: 'solid',
+    borderWidth: 1,
+    marginBottom: 5
+  }
+
+  const toggleDetails = () => setDetailsVisible(!detailsVisible)
+
+  return (
+    <div style={blogStyle} className="blog">
+      <div>
+        {blog.title} {blog.author}
+        <button onClick={toggleDetails}>
+          {detailsVisible ? 'hide' : 'view'}
+        </button>
+      </div>
+      {detailsVisible && (
+        <div>
+          <div>{blog.url}</div>
+          <div>likes {blog.likes}</div>
+          <div>{blog.user && blog.user.name}</div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Blog
