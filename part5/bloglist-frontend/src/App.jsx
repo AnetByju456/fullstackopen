@@ -21,6 +21,7 @@ const App = () => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
     if (loggedUserJSON) {
       const loggedUser = JSON.parse(loggedUserJSON)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setUser(loggedUser)
       blogService.setToken(loggedUser.token)
     }
@@ -38,7 +39,7 @@ const App = () => {
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
       showMessage(`welcome back, ${loggedUser.name}`)
-    } catch (exception) {
+    } catch  {
       showMessage('wrong username or password')
     }
   }
@@ -55,7 +56,7 @@ const App = () => {
       const newBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(newBlog))
       showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
-    } catch (exception) {
+    } catch  {
       showMessage('creating the blog failed')
     }
   }
@@ -81,7 +82,7 @@ const App = () => {
     try {
       const returnedBlog = await blogService.update(blog.id, updatedBlog)
       setBlogs(blogs.map(b => b.id !== blog.id ? b : returnedBlog))
-    } catch (exception) {
+    } catch  {
       showMessage('updating the blog failed')
     }
   }
@@ -92,7 +93,7 @@ const App = () => {
         await blogService.remove(blog.id)
         setBlogs(blogs.filter(b => b.id !== blog.id))
         showMessage(`blog "${blog.title}" removed`)
-      } catch (exception) {
+      } catch {
         showMessage('removing the blog failed')
       }
     }
