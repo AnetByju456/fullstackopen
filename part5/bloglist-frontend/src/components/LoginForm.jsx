@@ -18,6 +18,7 @@ const LoginForm = ({ handleLogin }) => {
         <div>
           username
           <input
+            placeholder="username"
             value={username}
             onChange={({ target }) => setUsername(target.value)}
           />
@@ -26,6 +27,7 @@ const LoginForm = ({ handleLogin }) => {
           password
           <input
             type="password"
+            placeholder="password"
             value={password}
             onChange={({ target }) => setPassword(target.value)}
           />
