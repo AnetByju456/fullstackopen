@@ -4,7 +4,7 @@ import { useNotificationActions } from '../notificationStore'
 const AnecdoteList = () => {
     const anecdotes = useAnecdotes()
     const filter = useFilter()
-    const { vote } = useAnecdoteActions()
+    const { vote, deleteAnecdote } = useAnecdoteActions()
     const { setNotification } = useNotificationActions()
     const filteredAnecdotes = anecdotes
         .filter(anecdote =>
@@ -20,6 +20,7 @@ const AnecdoteList = () => {
 
                     <div>
                         has {anecdote.votes}
+
                         <button
                             onClick={() => {
                                 vote(anecdote.id)
@@ -31,6 +32,14 @@ const AnecdoteList = () => {
                         >
                             vote
                         </button>
+
+                        {anecdote.votes === 0 && (
+                            <button
+                                onClick={() => deleteAnecdote(anecdote.id)}
+                            >
+                                delete
+                            </button>
+                        )}
                     </div>
                 </div>
             ))}

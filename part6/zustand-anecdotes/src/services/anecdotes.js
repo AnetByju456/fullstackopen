@@ -34,8 +34,15 @@ const update = async (anecdote) => {
   return response.json()
 }
 
+const remove = async (id) => {
+  await fetch(`${baseUrl}/${id}`, {
+    method: 'DELETE'
+  })
+}
+
 export default {
   getAll,
   createNew,
-  update
+  update,
+  remove
 }

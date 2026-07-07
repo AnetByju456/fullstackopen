@@ -14,34 +14,44 @@ const useAnecdoteStore = create((set) => ({
       })
     },
 
-vote: async id => {
-  const anecdote = useAnecdoteStore
-    .getState()
-    .anecdotes.find(a => a.id === id)
+    vote: async id => {
+      const anecdote = useAnecdoteStore
+        .getState()
+        .anecdotes.find(a => a.id === id)
 
-  const updatedAnecdote = {
-    ...anecdote,
-    votes: anecdote.votes + 1
-  }
+      const updatedAnecdote = {
+        ...anecdote,
+        votes: anecdote.votes + 1
+      }
 
-  const returnedAnecdote = await anecdoteService.update(updatedAnecdote)
+      const returnedAnecdote = await anecdoteService.update(updatedAnecdote)
 
-  set(state => ({
-    anecdotes: state.anecdotes.map(anecdote =>
-      anecdote.id === id
-        ? returnedAnecdote
-        : anecdote
-    )
-  }))
-},
+      set(state => ({
+        anecdotes: state.anecdotes.map(anecdote =>
+          anecdote.id === id
+            ? returnedAnecdote
+            : anecdote
+        )
+      }))
+    },
 
     addAnecdote: async content => {
-  const newAnecdote = await anecdoteService.createNew(content)
+      const newAnecdote = await anecdoteService.createNew(content)
 
-  set(state => ({
-    anecdotes: state.anecdotes.concat(newAnecdote)
-  }))
-},
+      set(state => ({
+        anecdotes: state.anecdotes.concat(newAnecdote)
+      }))
+    },
+
+    deleteAnecdote: async id => {
+      await anecdoteService.remove(id)
+
+      set(state => ({
+        anecdotes: state.anecdotes.filter(
+          anecdote => anecdote.id !== id
+        )
+      }))
+    },
 
     setFilter: filter =>
       set({
