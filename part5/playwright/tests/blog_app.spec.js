@@ -58,5 +58,37 @@ describe('Blog app', () => {
 
       await expect(page.getByText('E2E Testing with Playwright Anet')).toBeVisible()
     })
+
+    test('a blog can be liked', async ({ page }) => {
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByPlaceholder('title').fill('Liking Blogs')
+      await page.getByPlaceholder('author').fill('Anet')
+      await page.getByPlaceholder('url').fill('https://example.com/')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.getByText('Liking Blogs Anet')).toBeVisible()
+
+      const blogDiv = page.locator('.blog', { hasText: 'Liking Blogs' })
+      await blogDiv.getByRole('button', { name: 'view' }).click()
+      await blogDiv.getByRole('button', { name: 'like' }).click()
+
+      await expect(blogDiv.getByText('likes 1')).toBeVisible()
+    })
+
+    test('the user who created a blog can delete it', async ({ page }) => {
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByPlaceholder('title').fill('Blog To Delete')
+      await page.getByPlaceholder('author').fill('Anet')
+      await page.getByPlaceholder('url').fill('https://example.com/')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.getByText('Blog To Delete Anet')).toBeVisible()
+
+      const blogDiv = page.locator('.blog', { hasText: 'Blog To Delete' })
+      await blogDiv.getByRole('button', { name: 'view' }).click()
+
+      page.on('dialog', dialog => dialog.accept())
+      await blogDiv.getByRole('button', { name: 'remove' }).click()
+
+      await expect(page.getByText('Blog To Delete Anet')).not.toBeVisible()
+    })
   })
 })
