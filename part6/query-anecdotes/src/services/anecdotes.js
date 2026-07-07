@@ -7,6 +7,17 @@ const getAnecdotes = async () => {
   return response.data
 }
 
+const createAnecdote = async (content) => {
+  const newAnecdote = {
+    content,
+    votes: 0
+  }
+
+  const response = await axios.post(baseUrl, newAnecdote)
+  return response.data
+}
+
 export default {
-  getAnecdotes
+  getAnecdotes,
+  createAnecdote
 }
