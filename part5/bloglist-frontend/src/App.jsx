@@ -1,13 +1,20 @@
 import { useState, useEffect, useRef } from 'react'
-import { Routes, Route, useNavigate } from 'react-router-dom'
+import { Routes, Route, useNavigate, useParams } from 'react-router-dom'
 import LoginPage from './components/LoginPage'
 import BlogList from './components/BlogList'
 import BlogForm from './components/BlogForm'
+import BlogPage from './components/BlogPage'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
 import Navigation from './components/Navigation'
 import loginService from './services/logins'
 import blogService from './services/blogs'
+
+const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
+  const { id } = useParams()
+  const blog = blogs.find(b => b.id === id)
+  return <BlogPage blog={blog} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+}
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -88,6 +95,7 @@ const App = () => {
         await blogService.remove(blog.id)
         setBlogs(blogs.filter(b => b.id !== blog.id))
         showMessage(`blog "${blog.title}" removed`)
+        navigate('/')
       } catch {
         showMessage('removing the blog failed')
       }
@@ -102,6 +110,9 @@ const App = () => {
 
       <Routes>
         <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
+        <Route path="/blogs/:id" element={
+          <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+        } />
         <Route path="/" element={
           user === null
             ? <p>Log in to view blogs</p>
@@ -110,12 +121,7 @@ const App = () => {
                 <Togglable buttonLabel="create new blog" ref={blogFormRef}>
                   <BlogForm createBlog={createBlog} />
                 </Togglable>
-                <BlogList
-                  blogs={blogs}
-                  user={user}
-                  handleLike={handleLike}
-                  handleDelete={handleDelete}
-                />
+                <BlogList blogs={blogs} user={user} />
               </div>
             )
         } />
