@@ -90,5 +90,65 @@ describe('Blog app', () => {
 
       await expect(page.getByText('Blog To Delete Anet')).not.toBeVisible()
     })
+    test('only the user who added the blog sees its delete button', async ({ page, request }) => {
+      await request.post('http://localhost:3001/api/users', {
+        data: {
+          name: 'Second User',
+          username: 'seconduser',
+          password: 'sekret2'
+        }
+      })
+
+      await page.getByRole('button', { name: 'create new blog' }).click()
+      await page.getByPlaceholder('title').fill('Owner Only Blog')
+      await page.getByPlaceholder('author').fill('Anet')
+      await page.getByPlaceholder('url').fill('https://example.com/')
+      await page.getByRole('button', { name: 'create' }).click()
+      await expect(page.getByText('Owner Only Blog Anet')).toBeVisible()
+
+      const blogDiv = page.locator('.blog', { hasText: 'Owner Only Blog' })
+      await blogDiv.getByRole('button', { name: 'view' }).click()
+      await expect(blogDiv.getByRole('button', { name: 'remove' })).toBeVisible()
+
+      await page.getByRole('button', { name: 'logout' }).click()
+
+      await page.getByPlaceholder('username').fill('seconduser')
+      await page.getByPlaceholder('password').fill('sekret2')
+      await page.getByRole('button', { name: 'login' }).click()
+      await expect(page.getByText('Second User logged in')).toBeVisible()
+
+      const sameBlogDiv = page.locator('.blog', { hasText: 'Owner Only Blog' })
+      await sameBlogDiv.getByRole('button', { name: 'view' }).click()
+      await expect(sameBlogDiv.getByRole('button', { name: 'remove' })).not.toBeVisible()
+    })
+
+    test('blogs are ordered by likes, most liked first', async ({ page }) => {
+      const createBlog = async (title, likes) => {
+        await page.getByRole('button', { name: 'create new blog' }).click()
+        await page.getByPlaceholder('title').fill(title)
+        await page.getByPlaceholder('author').fill('Anet')
+        await page.getByPlaceholder('url').fill('https://example.com/')
+        await page.getByRole('button', { name: 'create' }).click()
+        await expect(page.getByText(`${title} Anet`)).toBeVisible()
+
+        const blogDiv = page.locator('.blog', { hasText: title })
+        await blogDiv.getByRole('button', { name: 'view' }).click()
+        for (let i = 0; i < likes; i++) {
+          await blogDiv.getByRole('button', { name: 'like' }).click()
+          await expect(blogDiv.getByText(`likes ${i + 1}`)).toBeVisible()
+        }
+      }
+
+      await createBlog('Low Likes Blog', 1)
+      await createBlog('High Likes Blog', 3)
+      await createBlog('Medium Likes Blog', 2)
+
+      const blogTitles = await page.locator('.blogSummary').allTextContents()
+
+      expect(blogTitles[0]).toContain('High Likes Blog')
+      expect(blogTitles[1]).toContain('Medium Likes Blog')
+      expect(blogTitles[2]).toContain('Low Likes Blog')
+    })
+
   })
 })
