@@ -14,14 +14,26 @@ const useAnecdoteStore = create((set) => ({
       })
     },
 
-    vote: id =>
-      set(state => ({
-        anecdotes: state.anecdotes.map(anecdote =>
-          anecdote.id === id
-            ? { ...anecdote, votes: anecdote.votes + 1 }
-            : anecdote
-        )
-      })),
+vote: async id => {
+  const anecdote = useAnecdoteStore
+    .getState()
+    .anecdotes.find(a => a.id === id)
+
+  const updatedAnecdote = {
+    ...anecdote,
+    votes: anecdote.votes + 1
+  }
+
+  const returnedAnecdote = await anecdoteService.update(updatedAnecdote)
+
+  set(state => ({
+    anecdotes: state.anecdotes.map(anecdote =>
+      anecdote.id === id
+        ? returnedAnecdote
+        : anecdote
+    )
+  }))
+},
 
     addAnecdote: async content => {
   const newAnecdote = await anecdoteService.createNew(content)

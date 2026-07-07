@@ -5,10 +5,12 @@ const AnecdoteList = () => {
   const filter = useFilter()
   const { vote } = useAnecdoteActions()
 
-  const filteredAnecdotes = anecdotes.filter(anecdote =>
+ const filteredAnecdotes = anecdotes
+  .filter(anecdote =>
     anecdote.content.toLowerCase().includes(filter.toLowerCase())
   )
-
+  .toSorted((a, b) => b.votes - a.votes)
+  
   return (
     <div>
       {filteredAnecdotes.map(anecdote => (
