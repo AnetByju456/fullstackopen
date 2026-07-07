@@ -23,14 +23,13 @@ const useAnecdoteStore = create((set) => ({
         )
       })),
 
-    addAnecdote: content =>
-      set(state => ({
-        anecdotes: state.anecdotes.concat({
-          content,
-          id: (100000 * Math.random()).toFixed(0),
-          votes: 0
-        })
-      })),
+    addAnecdote: async content => {
+  const newAnecdote = await anecdoteService.createNew(content)
+
+  set(state => ({
+    anecdotes: state.anecdotes.concat(newAnecdote)
+  }))
+},
 
     setFilter: filter =>
       set({
