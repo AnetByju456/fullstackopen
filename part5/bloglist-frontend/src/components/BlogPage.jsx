@@ -1,3 +1,5 @@
+import { Card, CardContent, Typography, Button } from '@mui/material'
+
 const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
   if (!blog) {
     return <div>blog not found</div>
@@ -6,20 +8,46 @@ const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
   const showDeleteButton = blog.user && user && blog.user.username === user.username
 
   return (
-    <div className="blogPage">
-      <h2>{blog.title} by {blog.author}</h2>
-      <a href={blog.url}>{blog.url}</a>
-      <p className="blogLikes">
-        likes {blog.likes}
-        {user && (
-          <button onClick={() => handleLike(blog)}>like</button>
+    <Card className="blogPage" style={{ marginTop: 20, maxWidth: 600 }}>
+      <CardContent>
+        <Typography variant="h5" component="h2" gutterBottom>
+          {blog.title}
+        </Typography>
+        <Typography color="text.secondary" gutterBottom>
+          by {blog.author}
+        </Typography>
+        <Typography variant="body2">
+          <a href={blog.url}>{blog.url}</a>
+        </Typography>
+        <Typography className="blogLikes" style={{ marginTop: 10 }}>
+          likes {blog.likes}
+          {user && (
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={() => handleLike(blog)}
+              style={{ marginLeft: 10 }}
+            >
+              like
+            </Button>
+          )}
+        </Typography>
+        <Typography style={{ marginTop: 10 }}>
+          added by {blog.user && blog.user.name}
+        </Typography>
+        {showDeleteButton && (
+          <Button
+            size="small"
+            variant="outlined"
+            color="error"
+            onClick={() => handleDelete(blog)}
+            style={{ marginTop: 10 }}
+          >
+            remove
+          </Button>
         )}
-      </p>
-      <p>added by {blog.user && blog.user.name}</p>
-      {showDeleteButton && (
-        <button onClick={() => handleDelete(blog)}>remove</button>
-      )}
-    </div>
+      </CardContent>
+    </Card>
   )
 }
 
