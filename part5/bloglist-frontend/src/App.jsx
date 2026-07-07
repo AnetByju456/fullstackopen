@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from 'react'
-import LoginForm from './components/LoginForm'
+import { Routes, Route, useNavigate } from 'react-router-dom'
+import LoginPage from './components/LoginPage'
 import BlogList from './components/BlogList'
 import BlogForm from './components/BlogForm'
 import Notification from './components/Notification'
 import Togglable from './components/Togglable'
+import Navigation from './components/Navigation'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 
@@ -12,6 +14,7 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [message, setMessage] = useState(null)
   const blogFormRef = useRef()
+  const navigate = useNavigate()
 
   useEffect(() => {
     blogService.getAll().then(blogs => setBlogs(blogs))
@@ -39,7 +42,7 @@ const App = () => {
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
       showMessage(`welcome back, ${loggedUser.name}`)
-    } catch  {
+    } catch {
       showMessage('wrong username or password')
     }
   }
@@ -48,6 +51,7 @@ const App = () => {
     window.localStorage.removeItem('loggedBlogappUser')
     setUser(null)
     blogService.setToken(null)
+    navigate('/')
   }
 
   const createBlog = async (blogObject) => {
@@ -56,18 +60,9 @@ const App = () => {
       const newBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(newBlog))
       showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
-    } catch  {
+    } catch {
       showMessage('creating the blog failed')
     }
-  }
-
-  if (user === null) {
-    return (
-      <div>
-        <Notification message={message} />
-        <LoginForm handleLogin={handleLogin} />
-      </div>
-    )
   }
 
   const handleLike = async (blog) => {
@@ -82,7 +77,7 @@ const App = () => {
     try {
       const returnedBlog = await blogService.update(blog.id, updatedBlog)
       setBlogs(blogs.map(b => b.id !== blog.id ? b : returnedBlog))
-    } catch  {
+    } catch {
       showMessage('updating the blog failed')
     }
   }
@@ -101,12 +96,30 @@ const App = () => {
 
   return (
     <div>
+      <Navigation user={user} handleLogout={handleLogout} />
+      <h1>blogs</h1>
       <Notification message={message} />
-      <BlogList blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
-      <button onClick={handleLogout}>logout</button>
-      <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-        <BlogForm createBlog={createBlog} />
-      </Togglable>
+
+      <Routes>
+        <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
+        <Route path="/" element={
+          user === null
+            ? <p>Log in to view blogs</p>
+            : (
+              <div>
+                <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+                  <BlogForm createBlog={createBlog} />
+                </Togglable>
+                <BlogList
+                  blogs={blogs}
+                  user={user}
+                  handleLike={handleLike}
+                  handleDelete={handleDelete}
+                />
+              </div>
+            )
+        } />
+      </Routes>
     </div>
   )
 }
