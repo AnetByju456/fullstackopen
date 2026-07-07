@@ -7,7 +7,13 @@ const Navigation = ({ user, handleLogout }) => {
       {' '}
       {user === null
         ? <Link to="/login">login</Link>
-        : <button onClick={handleLogout}>logout</button>
+        : (
+          <span>
+            <Link to="/create">new blog</Link>
+            {' '}
+            <button onClick={handleLogout}>logout</button>
+          </span>
+        )
       }
     </div>
   )

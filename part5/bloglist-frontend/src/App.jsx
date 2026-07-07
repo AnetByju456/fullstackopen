@@ -1,11 +1,10 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { Routes, Route, useNavigate, useParams } from 'react-router-dom'
 import LoginPage from './components/LoginPage'
 import BlogList from './components/BlogList'
-import BlogForm from './components/BlogForm'
 import BlogPage from './components/BlogPage'
+import CreateBlogPage from './components/CreateBlogPage'
 import Notification from './components/Notification'
-import Togglable from './components/Togglable'
 import Navigation from './components/Navigation'
 import loginService from './services/logins'
 import blogService from './services/blogs'
@@ -20,7 +19,6 @@ const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
   const [message, setMessage] = useState(null)
-  const blogFormRef = useRef()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -63,7 +61,6 @@ const App = () => {
 
   const createBlog = async (blogObject) => {
     try {
-      blogFormRef.current.toggleVisibility()
       const newBlog = await blogService.create(blogObject)
       setBlogs(blogs.concat(newBlog))
       showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
@@ -110,20 +107,14 @@ const App = () => {
 
       <Routes>
         <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
+        <Route path="/create" element={<CreateBlogPage createBlog={createBlog} />} />
         <Route path="/blogs/:id" element={
           <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
         } />
         <Route path="/" element={
           user === null
             ? <p>Log in to view blogs</p>
-            : (
-              <div>
-                <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-                  <BlogForm createBlog={createBlog} />
-                </Togglable>
-                <BlogList blogs={blogs} user={user} />
-              </div>
-            )
+            : <BlogList blogs={blogs} user={user} />
         } />
       </Routes>
     </div>
