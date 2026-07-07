@@ -17,7 +17,17 @@ const createAnecdote = async (content) => {
   return response.data
 }
 
+const updateAnecdote = async (anecdote) => {
+  const response = await axios.put(
+    `${baseUrl}/${anecdote.id}`,
+    anecdote
+  )
+
+  return response.data
+}
+
 export default {
   getAnecdotes,
-  createAnecdote
+  createAnecdote,
+  updateAnecdote
 }

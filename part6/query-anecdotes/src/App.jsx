@@ -20,6 +20,16 @@ const App = () => {
     }
   })
 
+  const voteMutation = useMutation({
+    mutationFn: anecdoteService.updateAnecdote,
+
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['anecdotes']
+      })
+    }
+  })
+
   const onCreate = (event) => {
     event.preventDefault()
 
@@ -28,6 +38,13 @@ const App = () => {
     newAnecdoteMutation.mutate(content)
 
     event.target.reset()
+  }
+
+  const handleVote = (anecdote) => {
+    voteMutation.mutate({
+      ...anecdote,
+      votes: anecdote.votes + 1
+    })
   }
 
   if (result.isPending) {
@@ -50,9 +67,7 @@ const App = () => {
 
       <form onSubmit={onCreate}>
         <input name="anecdote" />
-        <button type="submit">
-          create
-        </button>
+        <button type="submit">create</button>
       </form>
 
       {anecdotes.map(anecdote => (
@@ -61,6 +76,10 @@ const App = () => {
 
           <div>
             has {anecdote.votes} votes
+
+            <button onClick={() => handleVote(anecdote)}>
+              vote
+            </button>
           </div>
         </div>
       ))}
