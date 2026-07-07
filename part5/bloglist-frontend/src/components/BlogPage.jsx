@@ -6,10 +6,10 @@ const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
   const showDeleteButton = blog.user && user && blog.user.username === user.username
 
   return (
-    <div>
+    <div className="blogPage">
       <h2>{blog.title} by {blog.author}</h2>
       <a href={blog.url}>{blog.url}</a>
-      <p>
+      <p className="blogLikes">
         likes {blog.likes}
         {user && (
           <button onClick={() => handleLike(blog)}>like</button>
