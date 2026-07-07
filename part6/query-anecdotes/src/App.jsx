@@ -1,57 +1,27 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import anecdoteService from './services/anecdotes'
+import useAnecdotes from './hooks/useAnecdotes'
 
 const App = () => {
-  const queryClient = useQueryClient()
-
-  const result = useQuery({
-    queryKey: ['anecdotes'],
-    queryFn: anecdoteService.getAnecdotes,
-    retry: false
-  })
-
-  const newAnecdoteMutation = useMutation({
-    mutationFn: anecdoteService.createAnecdote,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['anecdotes']
-      })
-    }
-  })
-
-  const voteMutation = useMutation({
-    mutationFn: anecdoteService.updateAnecdote,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['anecdotes']
-      })
-    }
-  })
+  const {
+    anecdotesQuery,
+    createAnecdote,
+    voteAnecdote
+  } = useAnecdotes()
 
   const onCreate = (event) => {
     event.preventDefault()
 
     const content = event.target.anecdote.value
 
-    newAnecdoteMutation.mutate(content)
+    createAnecdote(content)
 
     event.target.reset()
   }
 
-  const handleVote = (anecdote) => {
-    voteMutation.mutate({
-      ...anecdote,
-      votes: anecdote.votes + 1
-    })
-  }
-
-  if (result.isPending) {
+  if (anecdotesQuery.isPending) {
     return <div>loading data...</div>
   }
 
-  if (result.isError) {
+  if (anecdotesQuery.isError) {
     return (
       <div>
         anecdote service not available due to problems in server
@@ -59,7 +29,7 @@ const App = () => {
     )
   }
 
-  const anecdotes = result.data
+  const anecdotes = anecdotesQuery.data
 
   return (
     <div>
@@ -77,7 +47,9 @@ const App = () => {
           <div>
             has {anecdote.votes} votes
 
-            <button onClick={() => handleVote(anecdote)}>
+            <button
+              onClick={() => voteAnecdote(anecdote)}
+            >
               vote
             </button>
           </div>
