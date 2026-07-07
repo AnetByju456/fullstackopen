@@ -8,6 +8,7 @@ import Notification from './components/Notification'
 import Navigation from './components/Navigation'
 import loginService from './services/logins'
 import blogService from './services/blogs'
+import { Container } from '@mui/material'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
   const { id } = useParams()
@@ -100,7 +101,7 @@ const App = () => {
   }
 
   return (
-    <div>
+    <Container>
       <Navigation user={user} handleLogout={handleLogout} />
       <h1>blogs</h1>
       <Notification message={message} />
@@ -117,7 +118,7 @@ const App = () => {
             : <BlogList blogs={blogs} user={user} />
         } />
       </Routes>
-    </div>
+    </Container>
   )
 }
 
