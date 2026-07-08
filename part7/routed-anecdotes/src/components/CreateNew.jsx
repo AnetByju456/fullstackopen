@@ -24,21 +24,25 @@ const CreateNew = ({ addAnecdote }) => {
     info.reset()
   }
 
+  const { reset: resetContent, ...contentProps } = content
+  const { reset: resetAuthor, ...authorProps } = author
+  const { reset: resetInfo, ...infoProps } = info
+
   return (
     <div>
       <h2>create a new anecdote</h2>
       <form onSubmit={handleSubmit}>
         <div>
           content
-          <input name='content' value={content.value} type={content.type} onChange={content.onChange} />
+          <input name='content' {...contentProps} />
         </div>
         <div>
           author
-          <input name='author' value={author.value} type={author.type} onChange={author.onChange} />
+          <input name='author' {...authorProps} />
         </div>
         <div>
           url for more info
-          <input name='info' value={info.value} type={info.type} onChange={info.onChange} />
+          <input name='info' {...infoProps} />
         </div>
         <button type="submit">create</button>
         <button type="button" onClick={handleReset}>reset</button>
