@@ -5,9 +5,18 @@ import {
 } from '@tanstack/react-query'
 
 import anecdoteService from '../services/anecdotes'
+import { useNotificationDispatch } from '../NotificationContext'
 
 const useAnecdotes = () => {
   const queryClient = useQueryClient()
+  const dispatch = useNotificationDispatch()
+
+  const notify = (message) => {
+    dispatch({ type: 'SHOW', payload: message })
+    setTimeout(() => {
+      dispatch({ type: 'HIDE' })
+    }, 5000)
+  }
 
   const anecdotesQuery = useQuery({
     queryKey: ['anecdotes'],
@@ -17,21 +26,17 @@ const useAnecdotes = () => {
 
   const newAnecdoteMutation = useMutation({
     mutationFn: anecdoteService.createAnecdote,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['anecdotes']
-      })
+    onSuccess: (newAnecdote) => {
+      queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
+      notify(`anecdote '${newAnecdote.content}' created`)
     }
   })
 
   const voteMutation = useMutation({
     mutationFn: anecdoteService.updateAnecdote,
-
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['anecdotes']
-      })
+    onSuccess: (votedAnecdote) => {
+      queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
+      notify(`anecdote '${votedAnecdote.content}' voted`)
     }
   })
 

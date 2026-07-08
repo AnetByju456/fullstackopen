@@ -1,4 +1,5 @@
 import useAnecdotes from './hooks/useAnecdotes'
+import Notification from './components/Notification'
 
 const App = () => {
   const {
@@ -9,11 +10,8 @@ const App = () => {
 
   const onCreate = (event) => {
     event.preventDefault()
-
     const content = event.target.anecdote.value
-
     createAnecdote(content)
-
     event.target.reset()
   }
 
@@ -35,6 +33,8 @@ const App = () => {
     <div>
       <h2>Anecdotes</h2>
 
+      <Notification />
+
       <form onSubmit={onCreate}>
         <input name="anecdote" />
         <button type="submit">create</button>
@@ -43,15 +43,9 @@ const App = () => {
       {anecdotes.map(anecdote => (
         <div key={anecdote.id}>
           <div>{anecdote.content}</div>
-
           <div>
             has {anecdote.votes} votes
-
-            <button
-              onClick={() => voteAnecdote(anecdote)}
-            >
-              vote
-            </button>
+            <button onClick={() => voteAnecdote(anecdote)}>vote</button>
           </div>
         </div>
       ))}

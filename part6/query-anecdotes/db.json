@@ -3,7 +3,7 @@
     {
       "content": "If it hurts, do it more often",
       "id": "1",
-      "votes": 0
+      "votes": 4
     },
     {
       "content": "Adding manpower to a late software project makes it later!",
@@ -27,8 +27,13 @@
     },
     {
       "content": "Be alone so no one can hurt u",
-      "votes": 0,
+      "votes": 1,
       "id": "NNolSgHhAhI"
+    },
+    {
+      "content": "Learn to fight alone",
+      "votes": 0,
+      "id": "CvG7Bmm3_s4"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
