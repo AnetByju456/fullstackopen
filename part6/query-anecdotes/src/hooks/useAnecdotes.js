@@ -29,6 +29,9 @@ const useAnecdotes = () => {
     onSuccess: (newAnecdote) => {
       queryClient.invalidateQueries({ queryKey: ['anecdotes'] })
       notify(`anecdote '${newAnecdote.content}' created`)
+    },
+    onError: () => {
+      notify('too short anecdote, must have length 5 or more')
     }
   })
 

@@ -34,6 +34,21 @@
       "content": "Learn to fight alone",
       "votes": 0,
       "id": "CvG7Bmm3_s4"
+    },
+    {
+      "content": "hi",
+      "votes": 0,
+      "id": "pHTFSqG__-A"
+    },
+    {
+      "content": "hai",
+      "votes": 0,
+      "id": "KOxwWX5qz8Q"
+    },
+    {
+      "content": "luv",
+      "votes": 0,
+      "id": "4VfJs9ihX24"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"
