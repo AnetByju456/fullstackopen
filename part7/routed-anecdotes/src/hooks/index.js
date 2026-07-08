@@ -18,3 +18,5 @@ export const useField = (type) => {
     reset
   }
 }
+
+export { useAnecdotes } from './useAnecdotes'
