@@ -12,6 +12,7 @@ import loginService from './services/logins'
 import blogService from './services/blogs'
 import { Container } from '@mui/material'
 import { useNotificationActions } from './stores/notificationStore'
+import { useBlogs, useBlogActions } from './stores/blogStore'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
   const { id } = useParams()
@@ -20,14 +21,15 @@ const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
 }
 
 const App = () => {
-  const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
   const navigate = useNavigate()
   const { showMessage } = useNotificationActions()
+  const blogs = useBlogs()
+  const { initializeBlogs, createBlog: storeCreateBlog } = useBlogActions()
 
   useEffect(() => {
-    blogService.getAll().then(blogs => setBlogs(blogs))
-  }, [])
+    initializeBlogs()
+  }, [initializeBlogs])
 
   useEffect(() => {
     const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
@@ -60,8 +62,7 @@ const App = () => {
 
   const createBlog = async (blogObject) => {
     try {
-      const newBlog = await blogService.create(blogObject)
-      setBlogs(blogs.concat(newBlog))
+      const newBlog = await storeCreateBlog(blogObject)
       showMessage(`a new blog "${newBlog.title}" by ${newBlog.author} added`)
     } catch {
       showMessage('creating the blog failed')
@@ -79,7 +80,8 @@ const App = () => {
 
     try {
       const returnedBlog = await blogService.update(blog.id, updatedBlog)
-      setBlogs(blogs.map(b => b.id !== blog.id ? b : returnedBlog))
+      // temporary: full list update comes back properly in 7.13
+      showMessage('liked')
     } catch {
       showMessage('updating the blog failed')
     }
@@ -89,7 +91,6 @@ const App = () => {
     if (window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       try {
         await blogService.remove(blog.id)
-        setBlogs(blogs.filter(b => b.id !== blog.id))
         showMessage(`blog "${blog.title}" removed`)
         navigate('/')
       } catch {
