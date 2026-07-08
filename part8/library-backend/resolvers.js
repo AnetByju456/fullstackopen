@@ -1,35 +1,54 @@
 const { GraphQLError } = require('graphql')
+const { PubSub } = require('graphql-subscriptions')
 const jwt = require('jsonwebtoken')
 const Book = require('./models/book')
 const Author = require('./models/author')
 const User = require('./models/user')
 
+const pubsub = new PubSub()
+
 const resolvers = {
   Query: {
-    bookCount: async () => Book.collection.countDocuments(),
-    authorCount: async () => Author.collection.countDocuments(),
-    allBooks: async (root, args) => {
-      let filter = {}
+  bookCount: async () => Book.collection.countDocuments(),
+  authorCount: async () => Author.collection.countDocuments(),
+  allBooks: async (root, args) => {
+    let filter = {}
 
-      if (args.author) {
-        const author = await Author.findOne({ name: args.author })
-        if (!author) {
-          return []
-        }
-        filter.author = author._id
+    if (args.author) {
+      const author = await Author.findOne({ name: args.author })
+      if (!author) {
+        return []
       }
-
-      if (args.genre) {
-        filter.genres = { $in: [args.genre] }
-      }
-
-      return Book.find(filter).populate('author')
-    },
-    allAuthors: async () => Author.find({}),
-    me: (root, args, context) => {
-      return context.currentUser
+      filter.author = author._id
     }
+
+    if (args.genre) {
+      filter.genres = { $in: [args.genre] }
+    }
+
+    return Book.find(filter).populate('author')
   },
+  allAuthors: async () => {
+  const authors = await Author.find({})
+  const counts = await Book.aggregate([
+    { $group: { _id: '$author', count: { $sum: 1 } } }
+  ])
+
+  const countMap = {}
+  counts.forEach(c => {
+    countMap[c._id.toString()] = c.count
+  })
+
+  return authors.map(author => ({
+    ...author.toObject({ virtuals: true }),
+    bookCount: countMap[author._id.toString()] || 0
+  }))
+
+  },
+  me: (root, args, context) => {
+    return context.currentUser
+  }
+},
   Author: {
     bookCount: async (root) => {
       const books = await Book.find({ author: root._id })
@@ -77,7 +96,11 @@ const resolvers = {
         })
       }
 
-      return book.populate('author')
+      const populatedBook = await book.populate('author')
+
+      pubsub.publish('BOOK_ADDED', { bookAdded: populatedBook })
+
+      return populatedBook
     },
     editAuthor: async (root, args, context) => {
       const currentUser = context.currentUser
@@ -141,6 +164,11 @@ const resolvers = {
       }
 
       return { value: jwt.sign(userForToken, process.env.JWT_SECRET) }
+    }
+  },
+  Subscription: {
+    bookAdded: {
+      subscribe: () => pubsub.asyncIterableIterator('BOOK_ADDED')
     }
   }
 }
