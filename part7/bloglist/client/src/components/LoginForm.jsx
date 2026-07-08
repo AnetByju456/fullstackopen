@@ -1,16 +1,19 @@
-import { useState } from 'react'
 import { TextField, Button } from '@mui/material'
+import { useField } from '../hooks'
 
 const LoginForm = ({ handleLogin }) => {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+  const username = useField('text')
+  const password = useField('password')
 
   const onSubmit = async (event) => {
     event.preventDefault()
-    await handleLogin({ username, password })
-    setUsername('')
-    setPassword('')
+    await handleLogin({ username: username.value, password: password.value })
+    username.reset()
+    password.reset()
   }
+
+  const { reset: resetUsername, ...usernameProps } = username
+  const { reset: resetPassword, ...passwordProps } = password
 
   return (
     <div>
@@ -20,17 +23,14 @@ const LoginForm = ({ handleLogin }) => {
           <TextField
             label="username"
             placeholder="username"
-            value={username}
-            onChange={({ target }) => setUsername(target.value)}
+            {...usernameProps}
           />
         </div>
         <div>
           <TextField
             label="password"
-            type="password"
             placeholder="password"
-            value={password}
-            onChange={({ target }) => setPassword(target.value)}
+            {...passwordProps}
           />
         </div>
         <Button type="submit" variant="contained" style={{ marginTop: 10 }}>
