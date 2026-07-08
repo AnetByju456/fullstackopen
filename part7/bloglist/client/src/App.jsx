@@ -15,17 +15,25 @@ import { useNotificationActions } from './stores/notificationStore'
 import { useBlogs, useBlogActions } from './stores/blogStore'
 import { useUser, useUserActions } from './stores/userStore'
 
-const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
+const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete, handleComment }) => {
   const { id } = useParams()
   const blog = blogs.find(b => b.id === id)
-  return <BlogPage blog={blog} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+  return (
+    <BlogPage
+      blog={blog}
+      user={user}
+      handleLike={handleLike}
+      handleDelete={handleDelete}
+      handleComment={handleComment}
+    />
+  )
 }
 
 const App = () => {
   const navigate = useNavigate()
   const { showMessage } = useNotificationActions()
   const blogs = useBlogs()
-  const { initializeBlogs, createBlog: storeCreateBlog, likeBlog, deleteBlog } = useBlogActions()
+  const { initializeBlogs, createBlog: storeCreateBlog, likeBlog, deleteBlog, commentBlog } = useBlogActions()
   const user = useUser()
   const { login, logout, initializeUser } = useUserActions()
 
@@ -80,6 +88,14 @@ const App = () => {
     }
   }
 
+  const handleComment = async (id, comment) => {
+    try {
+      await commentBlog(id, comment)
+    } catch {
+      showMessage('adding comment failed')
+    }
+  }
+
   return (
     <Container>
       <Navigation user={user} handleLogout={handleLogout} />
@@ -91,7 +107,13 @@ const App = () => {
           <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
           <Route path="/create" element={<CreateBlogPage createBlog={createBlog} />} />
           <Route path="/blogs/:id" element={
-            <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+            <BlogPageWrapper
+              blogs={blogs}
+              user={user}
+              handleLike={handleLike}
+              handleDelete={handleDelete}
+              handleComment={handleComment}
+            />
           } />
           <Route path="/users" element={<UsersPage />} />
           <Route path="/users/:id" element={<UserPage />} />

@@ -1,12 +1,23 @@
-import { Card, CardContent, Typography, Button } from '@mui/material'
+import { Card, CardContent, Typography, Button, TextField } from '@mui/material'
+import { useField } from '../hooks'
 
-const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
+const BlogPage = ({ blog, user, handleLike, handleDelete, handleComment }) => {
+  const comment = useField('text')
+
   if (!blog) {
     return <div>blog not found</div>
   }
 
   const showDeleteButton =
     blog.user && user && blog.user.username === user.username
+
+  const submitComment = (event) => {
+    event.preventDefault()
+    handleComment(blog.id, comment.value)
+    comment.reset()
+  }
+
+  const { reset: resetComment, ...commentProps } = comment
 
   return (
     <Card
@@ -59,9 +70,19 @@ const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
         <Typography variant="h6" style={{ marginTop: 20 }}>
           comments
         </Typography>
+        <form onSubmit={submitComment}>
+          <TextField
+            label="add a comment"
+            size="small"
+            {...commentProps}
+          />
+          <Button type="submit" variant="outlined" style={{ marginLeft: 10 }}>
+            add comment
+          </Button>
+        </form>
         <ul style={{ textAlign: 'left', display: 'inline-block' }}>
-          {blog.comments && blog.comments.map((comment, index) => (
-            <li key={index}>{comment}</li>
+          {blog.comments && blog.comments.map((c, index) => (
+            <li key={index}>{c}</li>
           ))}
         </ul>
       </CardContent>
