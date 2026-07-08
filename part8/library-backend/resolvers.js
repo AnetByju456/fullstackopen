@@ -1,4 +1,3 @@
-const { v1: uuid } = require('uuid')
 const Book = require('./models/book')
 const Author = require('./models/author')
 
@@ -6,10 +5,30 @@ const resolvers = {
   Query: {
     bookCount: async () => Book.collection.countDocuments(),
     authorCount: async () => Author.collection.countDocuments(),
-    allBooks: async () => {
-      return Book.find({}).populate('author')
+    allBooks: async (root, args) => {
+      let filter = {}
+
+      if (args.author) {
+        const author = await Author.findOne({ name: args.author })
+        if (!author) {
+          return []
+        }
+        filter.author = author._id
+      }
+
+      if (args.genre) {
+        filter.genres = { $in: [args.genre] }
+      }
+
+      return Book.find(filter).populate('author')
     },
     allAuthors: async () => Author.find({})
+  },
+  Author: {
+    bookCount: async (root) => {
+      const books = await Book.find({ author: root._id })
+      return books.length
+    }
   },
   Mutation: {
     addBook: async (root, args) => {
