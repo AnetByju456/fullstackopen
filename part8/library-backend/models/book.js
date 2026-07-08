@@ -5,18 +5,16 @@ const schema = new mongoose.Schema({
     type: String,
     required: true,
     unique: true,
-    minlength: 2
+    minlength: 5,
   },
-  published: Number,
+  published: {
+    type: Number,
+  },
   author: {
-    type: String,
-    required: true
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Author',
   },
-  genres: [
-    {
-      type: String
-    }
-  ]
+  genres: [{ type: String }],
 })
 
 module.exports = mongoose.model('Book', schema)
