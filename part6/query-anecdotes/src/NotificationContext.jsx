@@ -33,4 +33,15 @@ export const useNotificationDispatch = () => {
   return dispatch
 }
 
+export const useNotify = () => {
+  const dispatch = useNotificationDispatch()
+
+  return (message) => {
+    dispatch({ type: 'SHOW', payload: message })
+    setTimeout(() => {
+      dispatch({ type: 'HIDE' })
+    }, 5000)
+  }
+}
+
 export default NotificationContext

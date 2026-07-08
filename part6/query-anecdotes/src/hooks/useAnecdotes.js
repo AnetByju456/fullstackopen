@@ -5,18 +5,11 @@ import {
 } from '@tanstack/react-query'
 
 import anecdoteService from '../services/anecdotes'
-import { useNotificationDispatch } from '../NotificationContext'
+import { useNotify } from '../NotificationContext'
 
 const useAnecdotes = () => {
   const queryClient = useQueryClient()
-  const dispatch = useNotificationDispatch()
-
-  const notify = (message) => {
-    dispatch({ type: 'SHOW', payload: message })
-    setTimeout(() => {
-      dispatch({ type: 'HIDE' })
-    }, 5000)
-  }
+  const notify = useNotify()
 
   const anecdotesQuery = useQuery({
     queryKey: ['anecdotes'],
