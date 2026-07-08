@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper } from '@mui/material'
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Typography } from '@mui/material'
 import { useUsers, useUserListActions } from '../stores/userListStore'
 
 const UsersPage = () => {
@@ -12,19 +12,21 @@ const UsersPage = () => {
   }, [initializeUsers])
 
   return (
-    <div>
-      <h2>Users</h2>
-      <TableContainer component={Paper}>
+    <div style={{ marginTop: 20 }}>
+      <Typography variant="h5" component="h2" gutterBottom>
+        Users
+      </Typography>
+      <TableContainer component={Paper} style={{ maxWidth: 500 }}>
         <Table>
           <TableHead>
             <TableRow>
-              <TableCell>user</TableCell>
-              <TableCell>blogs created</TableCell>
+              <TableCell><strong>user</strong></TableCell>
+              <TableCell><strong>blogs created</strong></TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {users.map(user => (
-              <TableRow key={user.id}>
+              <TableRow key={user.id} hover>
                 <TableCell>
                   <Link to={`/users/${user.id}`}>{user.name}</Link>
                 </TableCell>

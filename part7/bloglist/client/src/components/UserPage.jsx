@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
+import { Card, CardContent, Typography, List, ListItem, ListItemText } from '@mui/material'
 import { useUsers, useUserListActions } from '../stores/userListStore'
 
 const UserPage = () => {
@@ -20,15 +21,25 @@ const UserPage = () => {
   }
 
   return (
-    <div>
-      <h2>{user.name}</h2>
-      <h3>added blogs</h3>
-      <ul>
-        {user.blogs.map(blog => (
-          <li key={blog.id}>{blog.title}</li>
-        ))}
-      </ul>
-    </div>
+    <Card style={{ marginTop: 20, maxWidth: 500 }}>
+      <CardContent>
+        <Typography variant="h5" component="h2" gutterBottom>
+          {user.name}
+        </Typography>
+        <Typography variant="h6" style={{ marginTop: 10 }}>
+          added blogs
+        </Typography>
+        <List>
+          {user.blogs.map(blog => (
+            <ListItem key={blog.id} disableGutters>
+              <ListItemText>
+                <Link to={`/blogs/${blog.id}`}>{blog.title}</Link>
+              </ListItemText>
+            </ListItem>
+          ))}
+        </List>
+      </CardContent>
+    </Card>
   )
 }
 

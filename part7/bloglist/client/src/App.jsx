@@ -10,10 +10,10 @@ import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
 import UsersPage from './components/UsersPage'
 import UserPage from './components/UserPage'
-import { Container } from '@mui/material'
 import { useNotificationActions } from './stores/notificationStore'
 import { useBlogs, useBlogActions } from './stores/blogStore'
 import { useUser, useUserActions } from './stores/userStore'
+import { Container, Typography } from '@mui/material'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete, handleComment }) => {
   const { id } = useParams()
@@ -99,7 +99,9 @@ const App = () => {
   return (
     <Container>
       <Navigation user={user} handleLogout={handleLogout} />
-      <h1>blogs</h1>
+      <Typography variant="h4" component="h1" style={{ marginTop: 10, marginBottom: 10 }}>
+        blogs
+      </Typography>
       <Notification />
 
       <ErrorBoundary>
