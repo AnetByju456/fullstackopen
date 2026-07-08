@@ -3,15 +3,15 @@ const baseUrl = '/api/blogs'
 
 let token = null
 
-const setToken = newToken => {
+const setToken = (newToken) => {
   token = `Bearer ${newToken}`
 }
 
 const getAll = () => {
-  return axios.get(baseUrl).then(response => response.data)
+  return axios.get(baseUrl).then((response) => response.data)
 }
 
-const create = async newBlog => {
+const create = async (newBlog) => {
   const config = { headers: { Authorization: token } }
   const response = await axios.post(baseUrl, newBlog, config)
   return response.data
@@ -22,7 +22,7 @@ const update = async (id, updatedBlog) => {
   return response.data
 }
 
-const remove = async id => {
+const remove = async (id) => {
   const config = { headers: { Authorization: token } }
   await axios.delete(`${baseUrl}/${id}`, config)
 }

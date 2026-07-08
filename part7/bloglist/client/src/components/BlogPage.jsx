@@ -5,12 +5,18 @@ const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
     return <div>blog not found</div>
   }
 
-  const showDeleteButton = blog.user && user && blog.user.username === user.username
+  const showDeleteButton =
+    blog.user && user && blog.user.username === user.username
 
   return (
     <Card
       className="blogPage"
-      style={{ marginTop: 20, maxWidth: 600, marginLeft: 'auto', marginRight: 'auto' }}
+      style={{
+        marginTop: 20,
+        maxWidth: 600,
+        marginLeft: 'auto',
+        marginRight: 'auto'
+      }}
     >
       <CardContent style={{ textAlign: 'center' }}>
         <Typography variant="h5" component="h2" gutterBottom>

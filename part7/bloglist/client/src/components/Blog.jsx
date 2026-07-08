@@ -13,7 +13,8 @@ const Blog = ({ blog, user, handleLike, handleDelete }) => {
 
   const toggleDetails = () => setDetailsVisible(!detailsVisible)
 
-  const showDeleteButton = blog.user && user && blog.user.username === user.username
+  const showDeleteButton =
+    blog.user && user && blog.user.username === user.username
 
   return (
     <div style={blogStyle} className="blog">

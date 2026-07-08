@@ -14,7 +14,9 @@ const blog = {
 test('unauthenticated user sees blog info and likes, but no buttons', () => {
   render(<BlogPage blog={blog} user={null} />)
 
-  screen.getByText('Component testing is done with react-testing-library', { exact: false })
+  screen.getByText('Component testing is done with react-testing-library', {
+    exact: false
+  })
   screen.getByText('likes 5', { exact: false })
 
   expect(screen.queryByText('like')).toBeNull()
@@ -36,7 +38,14 @@ test('blog owner sees both like and delete buttons', () => {
   const mockHandleDelete = vi.fn()
   const owner = { username: 'mluukkai', name: 'Matti Luukkainen' }
 
-  render(<BlogPage blog={blog} user={owner} handleLike={mockHandleLike} handleDelete={mockHandleDelete} />)
+  render(
+    <BlogPage
+      blog={blog}
+      user={owner}
+      handleLike={mockHandleLike}
+      handleDelete={mockHandleDelete}
+    />
+  )
 
   screen.getByText('like')
   screen.getByText('remove')
@@ -46,7 +55,14 @@ test('clicking like calls the handler', async () => {
   const mockHandleLike = vi.fn()
   const owner = { username: 'mluukkai', name: 'Matti Luukkainen' }
 
-  render(<BlogPage blog={blog} user={owner} handleLike={mockHandleLike} handleDelete={vi.fn()} />)
+  render(
+    <BlogPage
+      blog={blog}
+      user={owner}
+      handleLike={mockHandleLike}
+      handleDelete={vi.fn()}
+    />
+  )
 
   const user = userEvent.setup()
   await user.click(screen.getByText('like'))
