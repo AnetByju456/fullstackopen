@@ -3,6 +3,7 @@ import Authors from './components/Authors'
 import Books from './components/Books'
 import NewBook from './components/NewBook'
 import LoginForm from './components/LoginForm'
+import Recommendations from './components/Recommendations'
 
 const App = () => {
   const [page, setPage] = useState('authors')
@@ -29,6 +30,7 @@ const App = () => {
         <button onClick={() => setPage('authors')}>authors</button>
         <button onClick={() => setPage('books')}>books</button>
         {token && <button onClick={() => setPage('add')}>add book</button>}
+        {token && <button onClick={() => setPage('recommend')}>recommend</button>}
         {token
           ? <button onClick={logout}>logout</button>
           : <button onClick={() => setPage('login')}>login</button>
@@ -40,6 +42,8 @@ const App = () => {
       <Books show={page === 'books'} />
 
       {token && <NewBook show={page === 'add'} />}
+
+      {token && <Recommendations show={page === 'recommend'} />}
 
       {!token && (
         <LoginForm
