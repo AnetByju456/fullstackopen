@@ -8,6 +8,8 @@ import Notification from './components/Notification'
 import Navigation from './components/Navigation'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
+import UsersPage from './components/UsersPage'
+import UserPage from './components/UserPage'
 import { Container } from '@mui/material'
 import { useNotificationActions } from './stores/notificationStore'
 import { useBlogs, useBlogActions } from './stores/blogStore'
@@ -91,6 +93,8 @@ const App = () => {
           <Route path="/blogs/:id" element={
             <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
           } />
+          <Route path="/users" element={<UsersPage />} />
+          <Route path="/users/:id" element={<UserPage />} />
           <Route path="/" element={
             user === null
               ? <p>Log in to view blogs</p>

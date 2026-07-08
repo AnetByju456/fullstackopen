@@ -10,6 +10,9 @@ const Navigation = ({ user, handleLogout }) => {
         <Button color="inherit" component={Link} to="/" sx={hoverStyle}>
           blogs
         </Button>
+        <Button color="inherit" component={Link} to="/users" sx={hoverStyle}>
+          users
+        </Button>
         {user === null ? (
           <Button color="inherit" component={Link} to="/login" sx={hoverStyle}>
             login
