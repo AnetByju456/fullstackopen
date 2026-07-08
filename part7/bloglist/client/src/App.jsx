@@ -10,6 +10,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 import { Container } from '@mui/material'
+import NotFound from './components/NotFound'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
   const { id } = useParams()
@@ -114,11 +115,13 @@ const App = () => {
           <Route path="/blogs/:id" element={
             <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
           } />
+
           <Route path="/" element={
             user === null
               ? <p>Log in to view blogs</p>
               : <BlogList blogs={blogs} user={user} />
           } />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
     </Container>
