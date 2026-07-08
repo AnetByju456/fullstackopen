@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect } from 'react'
 import { Routes, Route, useNavigate, useParams } from 'react-router-dom'
 import LoginPage from './components/LoginPage'
 import BlogList from './components/BlogList'
@@ -8,11 +8,10 @@ import Notification from './components/Notification'
 import Navigation from './components/Navigation'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './components/NotFound'
-import loginService from './services/logins'
-import blogService from './services/blogs'
 import { Container } from '@mui/material'
 import { useNotificationActions } from './stores/notificationStore'
 import { useBlogs, useBlogActions } from './stores/blogStore'
+import { useUser, useUserActions } from './stores/userStore'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
   const { id } = useParams()
@@ -21,32 +20,24 @@ const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
 }
 
 const App = () => {
-  const [user, setUser] = useState(null)
   const navigate = useNavigate()
   const { showMessage } = useNotificationActions()
   const blogs = useBlogs()
   const { initializeBlogs, createBlog: storeCreateBlog, likeBlog, deleteBlog } = useBlogActions()
+  const user = useUser()
+  const { login, logout, initializeUser } = useUserActions()
 
   useEffect(() => {
     initializeBlogs()
   }, [initializeBlogs])
 
   useEffect(() => {
-    const loggedUserJSON = window.localStorage.getItem('loggedBlogappUser')
-    if (loggedUserJSON) {
-      const loggedUser = JSON.parse(loggedUserJSON)
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setUser(loggedUser)
-      blogService.setToken(loggedUser.token)
-    }
-  }, [])
+    initializeUser()
+  }, [initializeUser])
 
   const handleLogin = async (credentials) => {
     try {
-      const loggedUser = await loginService.login(credentials)
-      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(loggedUser))
-      blogService.setToken(loggedUser.token)
-      setUser(loggedUser)
+      const loggedUser = await login(credentials)
       showMessage(`welcome back, ${loggedUser.name}`)
     } catch {
       showMessage('wrong username or password')
@@ -54,9 +45,7 @@ const App = () => {
   }
 
   const handleLogout = () => {
-    window.localStorage.removeItem('loggedBlogappUser')
-    setUser(null)
-    blogService.setToken(null)
+    logout()
     navigate('/')
   }
 
