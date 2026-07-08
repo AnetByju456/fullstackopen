@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const BlogList = ({ blogs, user }) => {
+   
   const sortedBlogs = [...blogs].sort((a, b) => b.likes - a.likes)
 
   return (

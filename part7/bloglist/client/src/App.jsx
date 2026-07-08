@@ -6,6 +6,7 @@ import BlogPage from './components/BlogPage'
 import CreateBlogPage from './components/CreateBlogPage'
 import Notification from './components/Notification'
 import Navigation from './components/Navigation'
+import ErrorBoundary from './components/ErrorBoundary'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 import { Container } from '@mui/material'
@@ -106,18 +107,20 @@ const App = () => {
       <h1>blogs</h1>
       <Notification message={message} />
 
-      <Routes>
-        <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
-        <Route path="/create" element={<CreateBlogPage createBlog={createBlog} />} />
-        <Route path="/blogs/:id" element={
-          <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
-        } />
-        <Route path="/" element={
-          user === null
-            ? <p>Log in to view blogs</p>
-            : <BlogList blogs={blogs} user={user} />
-        } />
-      </Routes>
+      <ErrorBoundary>
+        <Routes>
+          <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
+          <Route path="/create" element={<CreateBlogPage createBlog={createBlog} />} />
+          <Route path="/blogs/:id" element={
+            <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+          } />
+          <Route path="/" element={
+            user === null
+              ? <p>Log in to view blogs</p>
+              : <BlogList blogs={blogs} user={user} />
+          } />
+        </Routes>
+      </ErrorBoundary>
     </Container>
   )
 }
