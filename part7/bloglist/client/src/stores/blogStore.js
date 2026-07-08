@@ -12,6 +12,26 @@ const useBlogStore = create((set, get) => ({
       const newBlog = await blogService.create(blogObject)
       set({ blogs: get().blogs.concat(newBlog) })
       return newBlog
+    },
+    likeBlog: async (blog) => {
+      const updatedBlog = {
+        user: blog.user ? blog.user.id : null,
+        likes: blog.likes + 1,
+        author: blog.author,
+        title: blog.title,
+        url: blog.url,
+      }
+      const returnedBlog = await blogService.update(blog.id, updatedBlog)
+      set({
+        blogs: get().blogs.map(b => b.id !== blog.id ? b : returnedBlog)
+      })
+      return returnedBlog
+    },
+    deleteBlog: async (id) => {
+      await blogService.remove(id)
+      set({
+        blogs: get().blogs.filter(b => b.id !== id)
+      })
     }
   }
 }))

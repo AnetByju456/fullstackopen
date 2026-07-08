@@ -25,7 +25,7 @@ const App = () => {
   const navigate = useNavigate()
   const { showMessage } = useNotificationActions()
   const blogs = useBlogs()
-  const { initializeBlogs, createBlog: storeCreateBlog } = useBlogActions()
+  const { initializeBlogs, createBlog: storeCreateBlog, likeBlog, deleteBlog } = useBlogActions()
 
   useEffect(() => {
     initializeBlogs()
@@ -70,18 +70,8 @@ const App = () => {
   }
 
   const handleLike = async (blog) => {
-    const updatedBlog = {
-      user: blog.user ? blog.user.id : null,
-      likes: blog.likes + 1,
-      author: blog.author,
-      title: blog.title,
-      url: blog.url,
-    }
-
     try {
-      const returnedBlog = await blogService.update(blog.id, updatedBlog)
-      // temporary: full list update comes back properly in 7.13
-      showMessage('liked')
+      await likeBlog(blog)
     } catch {
       showMessage('updating the blog failed')
     }
@@ -90,7 +80,7 @@ const App = () => {
   const handleDelete = async (blog) => {
     if (window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       try {
-        await blogService.remove(blog.id)
+        await deleteBlog(blog.id)
         showMessage(`blog "${blog.title}" removed`)
         navigate('/')
       } catch {
