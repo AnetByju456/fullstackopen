@@ -55,6 +55,15 @@ const BlogPage = ({ blog, user, handleLike, handleDelete }) => {
             remove
           </Button>
         )}
+
+        <Typography variant="h6" style={{ marginTop: 20 }}>
+          comments
+        </Typography>
+        <ul style={{ textAlign: 'left', display: 'inline-block' }}>
+          {blog.comments && blog.comments.map((comment, index) => (
+            <li key={index}>{comment}</li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   )
