@@ -4,15 +4,16 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "start": "node library-backend.js",
-  "dev": "node --watch library-backend.js"
-},
+    "start": "node library-backend.js",
+    "dev": "node --watch library-backend.js"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "@apollo/server": "^5.5.1",
-    "graphql": "^16.14.2"
+    "graphql": "^16.14.2",
+    "uuid": "^14.0.1"
   }
 }
