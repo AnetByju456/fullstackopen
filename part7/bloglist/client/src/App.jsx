@@ -7,32 +7,26 @@ import CreateBlogPage from './components/CreateBlogPage'
 import Notification from './components/Notification'
 import Navigation from './components/Navigation'
 import ErrorBoundary from './components/ErrorBoundary'
+import NotFound from './components/NotFound'
 import loginService from './services/logins'
 import blogService from './services/blogs'
 import { Container } from '@mui/material'
-import NotFound from './components/NotFound'
+import { useNotificationActions } from './stores/notificationStore'
 
 const BlogPageWrapper = ({ blogs, user, handleLike, handleDelete }) => {
   const { id } = useParams()
-  const blog = blogs.find((b) => b.id === id)
-  return (
-    <BlogPage
-      blog={blog}
-      user={user}
-      handleLike={handleLike}
-      handleDelete={handleDelete}
-    />
-  )
+  const blog = blogs.find(b => b.id === id)
+  return <BlogPage blog={blog} user={user} handleLike={handleLike} handleDelete={handleDelete} />
 }
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
   const [user, setUser] = useState(null)
-  const [message, setMessage] = useState(null)
   const navigate = useNavigate()
+  const { showMessage } = useNotificationActions()
 
   useEffect(() => {
-    blogService.getAll().then((blogs) => setBlogs(blogs))
+    blogService.getAll().then(blogs => setBlogs(blogs))
   }, [])
 
   useEffect(() => {
@@ -45,18 +39,10 @@ const App = () => {
     }
   }, [])
 
-  const showMessage = (text) => {
-    setMessage(text)
-    setTimeout(() => setMessage(null), 5000)
-  }
-
   const handleLogin = async (credentials) => {
     try {
       const loggedUser = await loginService.login(credentials)
-      window.localStorage.setItem(
-        'loggedBlogappUser',
-        JSON.stringify(loggedUser)
-      )
+      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(loggedUser))
       blogService.setToken(loggedUser.token)
       setUser(loggedUser)
       showMessage(`welcome back, ${loggedUser.name}`)
@@ -88,12 +74,12 @@ const App = () => {
       likes: blog.likes + 1,
       author: blog.author,
       title: blog.title,
-      url: blog.url
+      url: blog.url,
     }
 
     try {
       const returnedBlog = await blogService.update(blog.id, updatedBlog)
-      setBlogs(blogs.map((b) => (b.id !== blog.id ? b : returnedBlog)))
+      setBlogs(blogs.map(b => b.id !== blog.id ? b : returnedBlog))
     } catch {
       showMessage('updating the blog failed')
     }
@@ -103,7 +89,7 @@ const App = () => {
     if (window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
       try {
         await blogService.remove(blog.id)
-        setBlogs(blogs.filter((b) => b.id !== blog.id))
+        setBlogs(blogs.filter(b => b.id !== blog.id))
         showMessage(`blog "${blog.title}" removed`)
         navigate('/')
       } catch {
@@ -116,41 +102,20 @@ const App = () => {
     <Container>
       <Navigation user={user} handleLogout={handleLogout} />
       <h1>blogs</h1>
-
-      <Notification message={message} />
+      <Notification />
 
       <ErrorBoundary>
         <Routes>
-          <Route
-            path="/login"
-            element={<LoginPage handleLogin={handleLogin} />}
-          />
-          <Route
-            path="/create"
-            element={<CreateBlogPage createBlog={createBlog} />}
-          />
-          <Route
-            path="/blogs/:id"
-            element={
-              <BlogPageWrapper
-                blogs={blogs}
-                user={user}
-                handleLike={handleLike}
-                handleDelete={handleDelete}
-              />
-            }
-          />
-
-          <Route
-            path="/"
-            element={
-              user === null ? (
-                <p>Log in to view blogs</p>
-              ) : (
-                <BlogList blogs={blogs} user={user} />
-              )
-            }
-          />
+          <Route path="/login" element={<LoginPage handleLogin={handleLogin} />} />
+          <Route path="/create" element={<CreateBlogPage createBlog={createBlog} />} />
+          <Route path="/blogs/:id" element={
+            <BlogPageWrapper blogs={blogs} user={user} handleLike={handleLike} handleDelete={handleDelete} />
+          } />
+          <Route path="/" element={
+            user === null
+              ? <p>Log in to view blogs</p>
+              : <BlogList blogs={blogs} user={user} />
+          } />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </ErrorBoundary>
