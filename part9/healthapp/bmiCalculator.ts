@@ -13,4 +13,19 @@ const calculateBmi = (height: number, weight: number): string => {
   }
 };
 
-console.log(calculateBmi(180, 74));
+
+
+try {
+  const height = Number(process.argv[2]);
+  const weight = Number(process.argv[3]);
+  if (Number.isNaN(height) || Number.isNaN(weight)) {
+    throw new Error("Provide numbers");
+  }
+  console.log(calculateBmi(height, weight));
+} catch (error: unknown) {
+  let errorMessage = "Something went wrong.";
+  if (error instanceof Error) {
+    errorMessage += " Error: " + error.message;
+  }
+  console.log(errorMessage);
+}

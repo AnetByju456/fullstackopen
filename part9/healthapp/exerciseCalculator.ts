@@ -18,7 +18,7 @@ export const calculateExercises = (
   const success = average >= target;
   let rating: number;
   let ratingDescription: string;
-  if (average >= target) {
+  if (success) {
     rating = 3;
     ratingDescription = " Target achieved";
   } else if (average >= target * 0.75) {
@@ -38,5 +38,19 @@ export const calculateExercises = (
     average
   };
 };
-// Example
-console.log(calculateExercises([3, 0, 2, 4.5, 0, 3, 1], 2));
+
+
+try {
+  const target = Number(process.argv[2]);
+  const daily = process.argv.slice(3).map(Number);
+  if (Number.isNaN(target) || daily.some(hours => Number.isNaN(hours))) {
+    throw new Error("Provide numbers");
+  }
+  console.log(calculateExercises(daily, target));
+} catch (error: unknown) {
+  let errorMessage = "Something went wrong.";
+  if (error instanceof Error) {
+    errorMessage += " Error: " + error.message;
+  }
+  console.log(errorMessage);
+}
