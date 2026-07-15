@@ -1,10 +1,24 @@
 import patients from '../data/patients';
-import type { Patient } from '../types';
+import type { Patient,NewPatient } from '../types';
+import { v1 as uuid } from 'uuid';
 
 const getPatients = (): Omit<Patient, 'ssn'>[] => {
   return patients.map(({ ssn, ...patient }) => patient);
 };
 
+const addPatient = (entry: NewPatient): Patient => {
+  const newPatient: Patient = {
+    id: uuid(),
+    ...entry
+  };
+
+  patients.push(newPatient);
+
+  return newPatient;
+};
+
+
 export default {
-  getPatients
+  getPatients,
+  addPatient
 };
