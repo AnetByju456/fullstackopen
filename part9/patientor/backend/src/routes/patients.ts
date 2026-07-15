@@ -1,6 +1,7 @@
 import express from 'express';
 import patientService from '../services/patientService';
-import { toNewPatient } from '../utils';
+import { newPatientSchema } from '../schemas/patientSchema';
+import { ZodError } from 'zod';
 
 const router = express.Router();
 
@@ -10,19 +11,21 @@ router.get('/', (_req, res) => {
 
 router.post('/', (req, res) => {
   try {
-    const newPatient = toNewPatient(req.body);
+    const newPatient = newPatientSchema.parse(req.body);
 
     const addedPatient = patientService.addPatient(newPatient);
 
     res.json(addedPatient);
   } catch (error: unknown) {
-    let errorMessage = 'Something went wrong';
-
-    if (error instanceof Error) {
-      errorMessage += ': ' + error.message;
+    if (error instanceof ZodError) {
+      return res.status(400).json({
+        error: error.issues
+      });
     }
 
-    res.status(400).send({ error: errorMessage });
+    return res.status(400).json({
+      error: 'Invalid request'
+    });
   }
 });
 
