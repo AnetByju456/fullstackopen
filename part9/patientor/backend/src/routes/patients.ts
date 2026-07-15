@@ -1,6 +1,6 @@
 import express from 'express';
 import patientService from '../services/patientService';
-import type { NewPatient } from '../types';
+import { toNewPatient } from '../utils';
 
 const router = express.Router();
 
@@ -9,11 +9,21 @@ router.get('/', (_req, res) => {
 });
 
 router.post('/', (req, res) => {
-  const newPatient = req.body as NewPatient;
+  try {
+    const newPatient = toNewPatient(req.body);
 
-  const addedPatient = patientService.addPatient(newPatient);
+    const addedPatient = patientService.addPatient(newPatient);
 
-  res.json(addedPatient);
+    res.json(addedPatient);
+  } catch (error: unknown) {
+    let errorMessage = 'Something went wrong';
+
+    if (error instanceof Error) {
+      errorMessage += ': ' + error.message;
+    }
+
+    res.status(400).send({ error: errorMessage });
+  }
 });
 
 export default router;
