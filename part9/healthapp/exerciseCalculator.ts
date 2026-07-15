@@ -7,9 +7,11 @@ interface Result {
   target: number;
   average: number;
 }
+export type Operation = 'multiply' | 'add' | 'divide';
 export const calculateExercises = (
   daily: number[],
-  target: number
+  target: number,
+  op:Operation,
 ): Result => {
   const periodLength = daily.length;
   const trainingDays = daily.filter(hours => hours > 0).length;
