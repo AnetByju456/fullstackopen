@@ -6,6 +6,7 @@ const getPatients = (): Omit<Patient, 'ssn'>[] => {
   return patients.map(({ ssn, ...patient }) => patient);
 };
 
+
 const addPatient = (entry: NewPatient): Patient => {
   const newPatient: Patient = {
     id: uuid(),
@@ -16,6 +17,7 @@ const addPatient = (entry: NewPatient): Patient => {
 
   return newPatient;
 };
+
 
 
 export default {
