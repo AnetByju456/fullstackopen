@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 
+import diagnosisRouter from './routes/diagnoses';
+
 const app = express();
 
 app.use(cors());
@@ -9,6 +11,8 @@ app.use(express.json());
 app.get('/api/ping', (_req, res) => {
   res.send('pong');
 });
+
+app.use('/api/diagnoses', diagnosisRouter);
 
 const PORT = 3001;
 
