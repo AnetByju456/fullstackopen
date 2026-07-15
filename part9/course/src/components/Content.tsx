@@ -1,19 +1,15 @@
-interface CoursePart {
-  name: string;
-  exerciseCount: number;
-}
+import type { CoursePart } from "../App";
+import Part from "./Part";
 
-interface ContentProps {
+interface Props {
   courseParts: CoursePart[];
 }
 
-const Content = ({ courseParts }: ContentProps) => {
+const Content = ({ courseParts }: Props) => {
   return (
     <div>
       {courseParts.map((part) => (
-        <p key={part.name}>
-          {part.name} {part.exerciseCount}
-        </p>
+        <Part key={part.name} part={part} />
       ))}
     </div>
   );

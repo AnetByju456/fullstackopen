@@ -1,35 +1,91 @@
-import Header from './components/Header';
-import Content from './components/Content';
-import Total from './components/Total';
+import Header from "./components/Header";
+import Content from "./components/Content";
+import Total from "./components/Total";
+
+export interface CoursePartBase {
+  name: string;
+  exerciseCount: number;
+}
+
+export interface CoursePartDescription extends CoursePartBase {
+  description: string;
+}
+
+export interface CoursePartBasic extends CoursePartDescription {
+  kind: "basic";
+}
+
+export interface CoursePartGroup extends CoursePartBase {
+  groupProjectCount: number;
+  kind: "group";
+}
+
+export interface CoursePartBackground extends CoursePartDescription {
+  backgroundMaterial: string;
+  kind: "background";
+}
+
+export interface CoursePartSpecial extends CoursePartDescription {
+  requirements: string[];
+  kind: "special";
+}
+
+export type CoursePart =
+  | CoursePartBasic
+  | CoursePartGroup
+  | CoursePartBackground
+  | CoursePartSpecial;
 
 const App = () => {
-  const courseName = 'Half Stack application development';
+  const courseName = "Half Stack application development";
 
-  const courseParts = [
+  const courseParts: CoursePart[] = [
     {
-      name: 'Fundamentals',
-      exerciseCount: 10
+      name: "Fundamentals",
+      exerciseCount: 10,
+      description: "This is the leisured course part",
+      kind: "basic",
     },
     {
-      name: 'Using props to pass data',
-      exerciseCount: 7
+      name: "Advanced",
+      exerciseCount: 7,
+      description: "This is the harded course part",
+      kind: "basic",
     },
     {
-      name: 'Deeper type usage',
-      exerciseCount: 14
-    }
+      name: "Using props to pass data",
+      exerciseCount: 7,
+      groupProjectCount: 3,
+      kind: "group",
+    },
+
+    {
+      name: "Deeper type usage",
+      exerciseCount: 14,
+      description: "Confusing description",
+      backgroundMaterial: "https://fake-exercise-submit.made-up-url.dev",
+      kind: "background",
+    },
+
+    {
+      name: "Backend development",
+      exerciseCount: 21,
+      description: "Typing the backend",
+      requirements: ["nodejs", "jest"],
+      kind: "special",
+    },
   ];
-
-  const totalExercises = courseParts.reduce(
-    (sum, part) => sum + part.exerciseCount,
-    0
-  );
 
   return (
     <div>
       <Header name={courseName} />
       <Content courseParts={courseParts} />
-      <Total totalExercises={totalExercises} />
+      <Total
+        totalExercises={courseParts.reduce(
+          (sum, part) => sum + part.exerciseCount,
+          0,
+        )}
+      />
     </div>
   );
 };
