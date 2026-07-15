@@ -22,5 +22,25 @@ router.get('/:id', (req, res) => {
 });
 
 
+router.post('/', (req, res) => {
+  try {
+    const newPatient = newPatientSchema.parse(req.body);
+
+    const addedPatient = patientService.addPatient(newPatient);
+
+    res.json(addedPatient);
+  } catch (error: unknown) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({
+        error: error.issues
+      });
+    }
+
+    return res.status(400).json({
+      error: 'Invalid request'
+    });
+  }
+});
+
 
 export default router;

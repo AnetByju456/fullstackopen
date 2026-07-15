@@ -6,6 +6,10 @@ const getPatients = (): Omit<Patient, 'ssn'>[] => {
   return patients.map(({ ssn, ...patient }) => patient);
 };
 
+const findById = (id: string): Patient | undefined => {
+  return patients.find(patient => patient.id === id);
+};
+
 
 const addPatient = (entry: NewPatient): Patient => {
   const newPatient: Patient = {
@@ -22,5 +26,6 @@ const addPatient = (entry: NewPatient): Patient => {
 
 export default {
   getPatients,
-  addPatient
+  addPatient,
+  findById
 };
