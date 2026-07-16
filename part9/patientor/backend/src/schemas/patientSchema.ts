@@ -12,8 +12,7 @@ export const newPatientSchema = z.object({
   
   ssn: z.string(),
   gender: z.enum(['male', 'female', 'other']),
-  occupation: z.string(),
-  entries: z.array(z.object({})).default([])
+  occupation: z.string()
 });
 
 export type NewPatient = z.infer<typeof newPatientSchema>;

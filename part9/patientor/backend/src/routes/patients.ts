@@ -1,30 +1,35 @@
-import express from 'express';
-import patientService from '../services/patientService';
-import { newPatientSchema } from '../schemas/patientSchema';
-import { ZodError } from 'zod';
+import express from "express";
+import patientService from "../services/patientService";
+import { newPatientSchema } from "../schemas/patientSchema";
+import { ZodError } from "zod";
+import type { Entry, NewPatient } from "../types";
 
 const router = express.Router();
 
-router.get('/', (_req, res) => {
+router.get("/", (_req, res) => {
   res.json(patientService.getPatients());
 });
 
-router.get('/:id', (req, res) => {
+router.get("/:id", (req, res) => {
   const patient = patientService.findById(req.params.id);
 
   if (!patient) {
     return res.status(404).json({
-      error: 'Patient not found'
+      error: "Patient not found",
     });
   }
 
   return res.json(patient);
 });
 
-
-router.post('/', (req, res) => {
+router.post("/", (req, res) => {
   try {
-    const newPatient = newPatientSchema.parse(req.body);
+    const parsedPatient = newPatientSchema.parse(req.body);
+
+    const newPatient: NewPatient = {
+      ...parsedPatient,
+      entries: [] as Entry[],
+    };
 
     const addedPatient = patientService.addPatient(newPatient);
 
@@ -32,15 +37,14 @@ router.post('/', (req, res) => {
   } catch (error: unknown) {
     if (error instanceof ZodError) {
       return res.status(400).json({
-        error: error.issues
+        error: error.issues,
       });
     }
 
     return res.status(400).json({
-      error: 'Invalid request'
+      error: "Invalid request",
     });
   }
 });
-
 
 export default router;
