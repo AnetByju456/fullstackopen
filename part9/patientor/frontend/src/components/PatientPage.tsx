@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
-
 import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
+import { Typography,Paper ,Box} from "@mui/material";
+import type { Patient, Diagnosis } from "../types";
 
-import { Typography, Box } from "@mui/material";
 
-import type { Patient } from "../types";
-import { Paper } from '@mui/material';
 
-const PatientPage = () => {
+interface Props {
+  diagnoses: Record<string, Diagnosis>;
+}
+
+const PatientPage = ({ diagnoses }: Props) => {
   const { id } = useParams<{ id: string }>();
 
   const [patient, setPatient] = useState<Patient>();
@@ -54,11 +56,14 @@ const PatientPage = () => {
         <strong>Date of Birth:</strong> {patient.dateOfBirth}
       </Typography>
 
-      <Typography variant="h5" sx={{ mt: 3 ,mb: 2}}>
-        Entries
-      </Typography>
-  
-      {patient.entries.map((entry) => (
+      <Typography
+  variant="h5"
+  sx={{ mt: 3, mb: 2 }}
+>
+  Entries
+</Typography>
+
+{patient.entries.map((entry) => (
   <Paper
     key={entry.id}
     variant="outlined"
@@ -81,12 +86,14 @@ const PatientPage = () => {
     </Typography>
 
     {entry.diagnosisCodes && (
-      <ul style={{ marginTop: 8 }}>
-        {entry.diagnosisCodes.map(code => (
-          <li key={code}>{code}</li>
-        ))}
-      </ul>
-    )}
+  <ul style={{ marginTop: 8 }}>
+    {entry.diagnosisCodes.map((code) => (
+      <li key={code}>
+        {code} {diagnoses[code]?.name}
+      </li>
+    ))}
+  </ul>
+)}
 
     <Typography variant="body2">
       diagnose by {entry.specialist}
