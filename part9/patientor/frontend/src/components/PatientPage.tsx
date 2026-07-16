@@ -54,11 +54,45 @@ const PatientPage = () => {
         <strong>Date of Birth:</strong> {patient.dateOfBirth}
       </Typography>
 
-      <Typography variant="h5" sx={{ mt: 3 }}>
+      <Typography variant="h5" sx={{ mt: 3 ,mb: 2}}>
         Entries
       </Typography>
   
-      {patient.entries.length === 0 && <Typography>No entries yet.</Typography>}
+      {patient.entries.map((entry) => (
+  <Paper
+    key={entry.id}
+    variant="outlined"
+    sx={{
+      p: 2,
+      mb: 2
+    }}
+  >
+    <Typography variant="subtitle1">
+      <strong>{entry.date}</strong>
+    </Typography>
+
+    <Typography
+      sx={{
+        fontStyle: "italic",
+        my: 1
+      }}
+    >
+      {entry.description}
+    </Typography>
+
+    {entry.diagnosisCodes && (
+      <ul style={{ marginTop: 8 }}>
+        {entry.diagnosisCodes.map(code => (
+          <li key={code}>{code}</li>
+        ))}
+      </ul>
+    )}
+
+    <Typography variant="body2">
+      diagnose by {entry.specialist}
+    </Typography>
+  </Paper>
+))}
     </Paper>
     </Box>
   );
