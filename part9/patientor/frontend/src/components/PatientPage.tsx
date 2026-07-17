@@ -3,10 +3,9 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
-import { Typography,Paper ,Box} from "@mui/material";
+import { Typography, Paper, Box } from "@mui/material";
 import type { Patient, Diagnosis } from "../types";
-
-
+import EntryDetails from "./EntryDetails";
 
 interface Props {
   diagnoses: Record<string, Diagnosis>;
@@ -35,72 +34,35 @@ const PatientPage = ({ diagnoses }: Props) => {
 
   return (
     <Box sx={{ mt: 2 }}>
-        <Paper elevation={2} sx={{ p: 2, mt: 2 }}>
-      <Typography variant="h4" gutterBottom>
-        {patient.name}
+      <Paper elevation={2} sx={{ p: 2, mt: 2 }}>
+        <Typography variant="h4" gutterBottom>
+          {patient.name}
 
-        {patient.gender === "male" && <MaleIcon sx={{ ml: 1 }} />}
+          {patient.gender === "male" && <MaleIcon sx={{ ml: 1 }} />}
 
-        {patient.gender === "female" && <FemaleIcon sx={{ ml: 1 }} />}
-      </Typography>
+          {patient.gender === "female" && <FemaleIcon sx={{ ml: 1 }} />}
+        </Typography>
 
-      <Typography>
-        <strong>SSN:</strong> {patient.ssn}
-      </Typography>
+        <Typography>
+          <strong>SSN:</strong> {patient.ssn}
+        </Typography>
 
-      <Typography>
-        <strong>Occupation:</strong> {patient.occupation}
-      </Typography>
+        <Typography>
+          <strong>Occupation:</strong> {patient.occupation}
+        </Typography>
 
-      <Typography>
-        <strong>Date of Birth:</strong> {patient.dateOfBirth}
-      </Typography>
+        <Typography>
+          <strong>Date of Birth:</strong> {patient.dateOfBirth}
+        </Typography>
 
-      <Typography
-  variant="h5"
-  sx={{ mt: 3, mb: 2 }}
->
-  Entries
-</Typography>
+        <Typography variant="h5" sx={{ mt: 3, mb: 2 }}>
+          Entries
+        </Typography>
 
-{patient.entries.map((entry) => (
-  <Paper
-    key={entry.id}
-    variant="outlined"
-    sx={{
-      p: 2,
-      mb: 2
-    }}
-  >
-    <Typography variant="subtitle1">
-      <strong>{entry.date}</strong>
-    </Typography>
-
-    <Typography
-      sx={{
-        fontStyle: "italic",
-        my: 1
-      }}
-    >
-      {entry.description}
-    </Typography>
-
-    {entry.diagnosisCodes && (
-  <ul style={{ marginTop: 8 }}>
-    {entry.diagnosisCodes.map((code) => (
-      <li key={code}>
-        {code} {diagnoses[code]?.name}
-      </li>
-    ))}
-  </ul>
-)}
-
-    <Typography variant="body2">
-      diagnose by {entry.specialist}
-    </Typography>
-  </Paper>
-))}
-    </Paper>
+        {patient.entries.map((entry) => (
+          <EntryDetails key={entry.id} entry={entry} diagnoses={diagnoses} />
+        ))}
+      </Paper>
     </Box>
   );
 };

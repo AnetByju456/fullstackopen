@@ -1,3 +1,4 @@
+import { Gender } from "../types";
 import type { Patient } from "../types";
 
 const patients: Patient[] = [
@@ -6,7 +7,7 @@ const patients: Patient[] = [
     name: "John McClane",
     dateOfBirth: "1986-07-09",
     ssn: "090786-122X",
-    gender: "male",
+    gender: Gender.Male,
     occupation: "New york city cop",
     entries: [
       {
@@ -29,7 +30,7 @@ const patients: Patient[] = [
     name: "Martin Riggs",
     dateOfBirth: "1979-01-30",
     ssn: "300179-77A",
-    gender: "male",
+    gender: Gender.Male,
     occupation: "Cop",
     entries: [
       {
@@ -53,28 +54,73 @@ const patients: Patient[] = [
     name: "Hans Gruber",
     dateOfBirth: "1970-04-25",
     ssn: "250470-555L",
-    gender: "other",
+    gender: Gender.Other,
     occupation: "Technician",
-    entries: [],
+    entries: [
+      {
+        id: "9d5f8c5a-b6a0-4b72-84de-8d31e6cf9991",
+        type: "HealthCheck",
+        description: "Yearly health check.",
+        date: "2019-10-20",
+        specialist: "MD House",
+        healthCheckRating: 0,
+      },
+    ],
   },
+
   {
     id: "d2773822-f723-11e9-8f0b-362b9e155667",
     name: "Dana Scully",
     dateOfBirth: "1974-01-05",
     ssn: "050174-432N",
-    gender: "female",
+    gender: Gender.Female,
     occupation: "Forensic Pathologist",
-    entries: [],
+    entries: [
+      {
+        id: "2f8b35d7-4d17-4a16-b6c5-5c3d1fef1001",
+        type: "HealthCheck",
+        date: "2019-10-20",
+        specialist: "MD House",
+        description: "Yearly control visit. Cholesterol levels back to normal.",
+        healthCheckRating: 0,
+      },
+      {
+        id: "2f8b35d7-4d17-4a16-b6c5-5c3d1fef1002",
+        type: "OccupationalHealthcare",
+        date: "2019-09-10",
+        specialist: "MD House",
+        employerName: "FBI",
+        description: "Prescriptions renewed.",
+      },
+      {
+        id: "2f8b35d7-4d17-4a16-b6c5-5c3d1fef1003",
+        type: "HealthCheck",
+        date: "2018-10-05",
+        specialist: "MD House",
+        description:
+          "Yearly control visit. Due to high cholesterol levels recommended to eat more vegetables.",
+        healthCheckRating: 1,
+      },
+    ],
   },
+
   {
     id: "d2773c6e-f723-11e9-8f0b-362b9e155667",
     name: "Matti Luukkainen",
     dateOfBirth: "1971-04-09",
     ssn: "090471-8890",
-    gender: "male",
+    gender: Gender.Male,
     occupation: "Digital evangelist",
-    entries: [],
+    entries: [
+      {
+        id: "8d9c2c2b-61f6-46ce-9dd8-01d9f4bdb001",
+        type: "HealthCheck",
+        date: "2020-01-15",
+        specialist: "MD House",
+        description: "Routine health check.",
+        healthCheckRating: 1,
+      },
+    ],
   },
 ];
-
 export default patients;

@@ -2,7 +2,8 @@ import express from "express";
 import patientService from "../services/patientService";
 import { newPatientSchema } from "../schemas/patientSchema";
 import { ZodError } from "zod";
-import type { Entry, NewPatient } from "../types";
+import type { Entry } from "../types";
+import type { NewPatient } from "../schemas/patientSchema";
 
 const router = express.Router();
 

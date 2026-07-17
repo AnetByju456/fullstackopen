@@ -10,6 +10,13 @@ export enum Gender {
   Other = "other"
 }
 
+export enum HealthCheckRating {
+  Healthy = 0,
+  LowRisk = 1,
+  HighRisk = 2,
+  CriticalRisk = 3
+}
+
 export interface BaseEntry {
   id: string;
   description: string;
@@ -35,9 +42,15 @@ export interface OccupationalHealthcareEntry extends BaseEntry {
   };
 }
 
+export interface HealthCheckEntry extends BaseEntry {
+  type: "HealthCheck";
+  healthCheckRating: HealthCheckRating;
+}
+
 export type Entry =
   | HospitalEntry
-  | OccupationalHealthcareEntry;
+  | OccupationalHealthcareEntry
+  | HealthCheckEntry;
 
 export interface Patient {
   id: string;
