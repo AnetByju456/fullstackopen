@@ -17,7 +17,14 @@ export enum HealthCheckRating {
   CriticalRisk = 3
 }
 
-export interface BaseEntry {
+interface BaseEntryWithoutId {
+  description: string;
+  date: string;
+  specialist: string;
+  diagnosisCodes?: string[];
+}
+
+export interface BaseEntry extends BaseEntryWithoutId {
   id: string;
   description: string;
   date: string;
@@ -51,6 +58,11 @@ export type Entry =
   | HospitalEntry
   | OccupationalHealthcareEntry
   | HealthCheckEntry;
+
+  export type NewEntry =
+  | Omit<HospitalEntry, "id">
+  | Omit<OccupationalHealthcareEntry, "id">
+  | Omit<HealthCheckEntry, "id">;
 
 export interface Patient {
   id: string;
