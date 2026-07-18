@@ -3,17 +3,17 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
-import { Typography, Paper, Box } from "@mui/material";
+import { Typography, Paper, Box, Button } from "@mui/material";
 import type { Patient, Diagnosis } from "../types";
 import EntryDetails from "./EntryDetails";
-
+import AddEntryForm from "./AddEntryForm";
 interface Props {
   diagnoses: Record<string, Diagnosis>;
 }
 
 const PatientPage = ({ diagnoses }: Props) => {
   const { id } = useParams<{ id: string }>();
-
+  const [showForm, setShowForm] = useState(false);
   const [patient, setPatient] = useState<Patient>();
 
   useEffect(() => {
@@ -63,6 +63,18 @@ const PatientPage = ({ diagnoses }: Props) => {
           <EntryDetails key={entry.id} entry={entry} diagnoses={diagnoses} />
         ))}
       </Paper>
+
+      {showForm ? (
+        <AddEntryForm onCancel={() => setShowForm(false)} />
+      ) : (
+        <Button
+          variant="contained"
+          sx={{ mt: 2 }}
+          onClick={() => setShowForm(true)}
+        >
+          ADD NEW ENTRY
+        </Button>
+      )}
     </Box>
   );
 };
