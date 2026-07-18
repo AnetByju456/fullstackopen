@@ -4,6 +4,7 @@ import { newPatientSchema } from "../schemas/patientSchema";
 import { ZodError } from "zod";
 import type { Entry } from "../types";
 import type { NewPatient } from "../schemas/patientSchema";
+import { newEntrySchema } from "../schemas/entrySchema";
 
 const router = express.Router();
 
@@ -21,6 +22,35 @@ router.get("/:id", (req, res) => {
   }
 
   return res.json(patient);
+});
+
+router.post("/:id/entries", (req, res) => {
+  try {
+    const newEntry = newEntrySchema.parse(req.body);
+
+    const addedEntry = patientService.addEntry(
+      req.params.id,
+      newEntry
+    );
+
+    return res.json(addedEntry);
+  } catch (error: unknown) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({
+        error: error.issues
+      });
+    }
+
+    if (error instanceof Error) {
+      return res.status(400).json({
+        error: error.message
+      });
+    }
+
+    return res.status(400).json({
+      error: "Invalid request"
+    });
+  }
 });
 
 router.post("/", (req, res) => {
