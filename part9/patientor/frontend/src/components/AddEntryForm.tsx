@@ -27,16 +27,56 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const newEntry = {
+    let newEntry;
+
+const codes = diagnosisCodes
+  ? diagnosisCodes.split(",").map((code) => code.trim())
+  : [];
+
+switch (entryType) {
+  case "HealthCheck":
+    newEntry = {
       type: "HealthCheck",
       date,
       description,
       specialist,
       healthCheckRating: Number(healthCheckRating),
-      diagnosisCodes: diagnosisCodes
-        ? diagnosisCodes.split(",").map((code) => code.trim())
-        : [],
+      diagnosisCodes: codes,
     };
+    break;
+
+  case "Hospital":
+    newEntry = {
+      type: "Hospital",
+      date,
+      description,
+      specialist,
+      diagnosisCodes: codes,
+      discharge: {
+        date: dischargeDate,
+        criteria: dischargeCriteria,
+      },
+    };
+    break;
+
+  case "OccupationalHealthcare":
+    newEntry = {
+      type: "OccupationalHealthcare",
+      date,
+      description,
+      specialist,
+      diagnosisCodes: codes,
+      employerName,
+      sickLeave:
+        sickLeaveStartDate && sickLeaveEndDate
+          ? {
+              startDate: sickLeaveStartDate,
+              endDate: sickLeaveEndDate,
+            }
+          : undefined,
+    };
+    break;
+}
 
     try {
       await patientService.addEntry(patientId, newEntry);
