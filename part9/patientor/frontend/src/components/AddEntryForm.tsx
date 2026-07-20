@@ -1,17 +1,38 @@
 import { useState } from "react";
 import { Box, Button, TextField, Typography, Paper } from "@mui/material";
+import patientService from "../services/patients";
 
 interface Props {
+  patientId: string;
   onCancel: () => void;
+  onSuccess: () => void;
 }
 
-const AddEntryForm = ({ onCancel }: Props) => {
+const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [specialist, setSpecialist] = useState("");
   const [healthCheckRating, setHealthCheckRating] = useState("");
   const [diagnosisCodes, setDiagnosisCodes] = useState("");
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    const newEntry = {
+      type: "HealthCheck",
+      date,
+      description,
+      specialist,
+      healthCheckRating: Number(healthCheckRating),
+      diagnosisCodes: diagnosisCodes
+        ? diagnosisCodes.split(",").map((code) => code.trim())
+        : [],
+    };
+
+    await patientService.addEntry(patientId, newEntry);
+
+    onSuccess();
+  };
   return (
     <Paper
       variant="outlined"
@@ -27,6 +48,7 @@ const AddEntryForm = ({ onCancel }: Props) => {
 
       <Box
         component="form"
+        onSubmit={handleSubmit}
         sx={{
           display: "flex",
           flexDirection: "column",
@@ -71,7 +93,9 @@ const AddEntryForm = ({ onCancel }: Props) => {
         />
 
         <Box sx={{ display: "flex", gap: 2 }}>
-          <Button variant="contained">Add</Button>
+          <Button variant="contained" type="submit">
+            Add
+          </Button>
 
           <Button variant="outlined" onClick={onCancel}>
             Cancel

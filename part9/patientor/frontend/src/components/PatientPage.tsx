@@ -65,7 +65,13 @@ const PatientPage = ({ diagnoses }: Props) => {
       </Paper>
 
       {showForm ? (
-        <AddEntryForm onCancel={() => setShowForm(false)} />
+        <AddEntryForm
+          patientId={patient.id}
+          onCancel={() => setShowForm(false)}
+          onSuccess={() => {
+            setShowForm(false);
+          }}
+        />
       ) : (
         <Button
           variant="contained"
