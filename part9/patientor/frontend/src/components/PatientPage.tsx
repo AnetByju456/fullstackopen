@@ -100,6 +100,7 @@ const PatientPage = ({ diagnoses }: Props) => {
     <CardContent>
       <AddEntryForm
         patientId={patient.id}
+        diagnoses={Object.values(diagnoses)}
         onCancel={() => setShowForm(false)}
         onSuccess={() => {
           setShowForm(false);
