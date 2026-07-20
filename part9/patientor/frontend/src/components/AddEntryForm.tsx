@@ -22,7 +22,7 @@ const AddEntryForm = ({ patientId, diagnoses, onCancel, onSuccess }: Props) => {
   const [date, setDate] = useState("");
   const [description, setDescription] = useState("");
   const [specialist, setSpecialist] = useState("");
-  const [healthCheckRating, setHealthCheckRating] = useState("");
+  const [healthCheckRating, setHealthCheckRating] = useState("0");
   const [diagnosisCodes, setDiagnosisCodes] = useState<string[]>([]);
   const [entryType, setEntryType] = useState<
     "HealthCheck" | "Hospital" | "OccupationalHealthcare"
@@ -40,10 +40,6 @@ const AddEntryForm = ({ patientId, diagnoses, onCancel, onSuccess }: Props) => {
       return;
     }
 
-    if (entryType === "HealthCheck" && healthCheckRating === "") {
-      setError("Please select a health check rating.");
-      return;
-    }
 
     if (entryType === "Hospital" && (!dischargeDate || !dischargeCriteria)) {
       setError("Please fill discharge information.");

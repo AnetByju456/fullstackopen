@@ -25,7 +25,7 @@ const PatientPage = ({ diagnoses }: Props) => {
   const [showForm, setShowForm] = useState(false);
   const [patient, setPatient] = useState<Patient>();
 
-  const fetchPatient = async () => {
+  const fetchPatient = async (): Promise<void> => {
     if (!id) return;
 
     const { data } = await axios.get<Patient>(`${apiBaseUrl}/patients/${id}`);
@@ -74,42 +74,39 @@ const PatientPage = ({ diagnoses }: Props) => {
       </Paper>
 
       <Button
-  variant="contained"
-  sx={{ mt: 2 }}
-  onClick={() => setShowForm(true)}
->
-  Add Entry
-</Button>
+        variant="contained"
+        sx={{ mt: 2 }}
+        onClick={() => setShowForm(true)}
+      >
+        Add New Entry
+      </Button>
 
-<Modal
-  open={showForm}
-  onClose={() => setShowForm(false)}
->
-  <Card
-    sx={{
-      width: 700,
-      maxWidth: "90%",
-      position: "absolute",
-      top: "50%",
-      left: "50%",
-      transform: "translate(-50%, -50%)",
-      p: 2,
-      outline: "none"
-    }}
-  >
-    <CardContent>
-      <AddEntryForm
-        patientId={patient.id}
-        diagnoses={Object.values(diagnoses)}
-        onCancel={() => setShowForm(false)}
-        onSuccess={() => {
-          setShowForm(false);
-          void fetchPatient();
-        }}
-      />
-    </CardContent>
-  </Card>
-</Modal>
+      <Modal open={showForm} onClose={() => setShowForm(false)}>
+        <Card
+          sx={{
+            width: 700,
+            maxWidth: "90%",
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%)",
+            p: 2,
+            outline: "none",
+          }}
+        >
+          <CardContent>
+            <AddEntryForm
+              patientId={patient.id}
+              diagnoses={Object.values(diagnoses)}
+              onCancel={() => setShowForm(false)}
+              onSuccess={async () => {
+                await fetchPatient();
+                setShowForm(false);
+              }}
+            />
+          </CardContent>
+        </Card>
+      </Modal>
     </Box>
   );
 };
