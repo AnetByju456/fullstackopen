@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Box, Button, TextField, Typography, Paper } from "@mui/material";
+import { Box, Button, TextField, Typography, MenuItem } from "@mui/material";
 import patientService from "../services/patients";
 import { AxiosError } from "axios";
 
@@ -15,6 +15,9 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
   const [specialist, setSpecialist] = useState("");
   const [healthCheckRating, setHealthCheckRating] = useState("");
   const [diagnosisCodes, setDiagnosisCodes] = useState("");
+  const [entryType, setEntryType] = useState<
+    "HealthCheck" | "Hospital" | "OccupationalHealthcare"
+  >("HealthCheck");
   const [error, setError] = useState("");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,28 +39,47 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
       setError("");
       onSuccess();
     } catch (e: unknown) {
-  if (e instanceof AxiosError) {
-    const backendError = e.response?.data?.error;
+      if (e instanceof AxiosError) {
+        const backendError = e.response?.data?.error;
 
-    if (Array.isArray(backendError)) {
-      const issue = backendError[0];
+        if (Array.isArray(backendError)) {
+          const issue = backendError[0];
 
-      setError(
-        `${issue.path.join(".")}: ${issue.message}`
-      );
-    } else {
-      setError("Failed to add entry");
+          setError(`${issue.path.join(".")}: ${issue.message}`);
+        } else {
+          setError("Failed to add entry");
+        }
+      } else {
+        setError("Failed to add entry");
+      }
     }
-  } else {
-    setError("Failed to add entry");
-  }
-}
   };
   return (
     <>
       <Typography variant="h5" gutterBottom>
-        New HealthCheck Entry
+        New Entry
       </Typography>
+      <TextField
+        select
+        label="Entry Type"
+        value={entryType}
+        onChange={(e) =>
+          setEntryType(
+            e.target.value as
+              | "HealthCheck"
+              | "Hospital"
+              | "OccupationalHealthcare",
+          )
+        }
+      >
+        <MenuItem value="HealthCheck">Health Check</MenuItem>
+
+        <MenuItem value="Hospital">Hospital</MenuItem>
+
+        <MenuItem value="OccupationalHealthcare">
+          Occupational Healthcare
+        </MenuItem>
+      </TextField>
       {error && (
         <Typography color="error" sx={{ mb: 2 }}>
           {error}
