@@ -18,6 +18,11 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
   const [entryType, setEntryType] = useState<
     "HealthCheck" | "Hospital" | "OccupationalHealthcare"
   >("HealthCheck");
+  const [employerName, setEmployerName] = useState("");
+  const [dischargeDate, setDischargeDate] = useState("");
+  const [dischargeCriteria, setDischargeCriteria] = useState("");
+  const [sickLeaveStartDate, setSickLeaveStartDate] = useState("");
+  const [sickLeaveEndDate, setSickLeaveEndDate] = useState("");
   const [error, setError] = useState("");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,12 +122,70 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
           fullWidth
         />
 
-        <TextField
-          label="Health Check Rating (0-3)"
-          value={healthCheckRating}
-          onChange={(e) => setHealthCheckRating(e.target.value)}
-          fullWidth
-        />
+        {entryType === "HealthCheck" && (
+  <TextField
+    select
+    label="Health Check Rating"
+    value={healthCheckRating}
+    onChange={(e) => setHealthCheckRating(e.target.value)}
+    fullWidth
+  >
+    <MenuItem value="0">Healthy</MenuItem>
+    <MenuItem value="1">Low Risk</MenuItem>
+    <MenuItem value="2">High Risk</MenuItem>
+    <MenuItem value="3">Critical Risk</MenuItem>
+  </TextField>
+)}
+
+{entryType === "Hospital" && (
+  <>
+    <TextField
+      label="Discharge Date"
+      type="date"
+      value={dischargeDate}
+      onChange={(e) => setDischargeDate(e.target.value)}
+      InputLabelProps={{ shrink: true }}
+      fullWidth
+    />
+
+    <TextField
+      label="Discharge Criteria"
+      value={dischargeCriteria}
+      onChange={(e) => setDischargeCriteria(e.target.value)}
+      fullWidth
+    />
+  </>
+)}
+
+
+{entryType === "OccupationalHealthcare" && (
+  <>
+    <TextField
+      label="Employer Name"
+      value={employerName}
+      onChange={(e) => setEmployerName(e.target.value)}
+      fullWidth
+    />
+
+    <TextField
+      label="Sick Leave Start"
+      type="date"
+      value={sickLeaveStartDate}
+      onChange={(e) => setSickLeaveStartDate(e.target.value)}
+      InputLabelProps={{ shrink: true }}
+      fullWidth
+    />
+
+    <TextField
+      label="Sick Leave End"
+      type="date"
+      value={sickLeaveEndDate}
+      onChange={(e) => setSickLeaveEndDate(e.target.value)}
+      InputLabelProps={{ shrink: true }}
+      fullWidth
+    />
+  </>
+)}
 
         <TextField
           label="Diagnosis Codes (comma separated)"
