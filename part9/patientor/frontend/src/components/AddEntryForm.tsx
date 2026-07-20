@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Box, Button, TextField, Typography, Paper } from "@mui/material";
 import patientService from "../services/patients";
+import { AxiosError } from "axios";
 
 interface Props {
   patientId: string;
@@ -14,7 +15,7 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
   const [specialist, setSpecialist] = useState("");
   const [healthCheckRating, setHealthCheckRating] = useState("");
   const [diagnosisCodes, setDiagnosisCodes] = useState("");
-
+  const [error, setError] = useState("");
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -29,23 +30,39 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
         : [],
     };
 
-    await patientService.addEntry(patientId, newEntry);
+    try {
+      await patientService.addEntry(patientId, newEntry);
 
-    onSuccess();
+      setError("");
+      onSuccess();
+    } catch (e: unknown) {
+  if (e instanceof AxiosError) {
+    const backendError = e.response?.data?.error;
+
+    if (Array.isArray(backendError)) {
+      const issue = backendError[0];
+
+      setError(
+        `${issue.path.join(".")}: ${issue.message}`
+      );
+    } else {
+      setError("Failed to add entry");
+    }
+  } else {
+    setError("Failed to add entry");
+  }
+}
   };
   return (
-    <Paper
-      variant="outlined"
-      sx={{
-        p: 2,
-        mt: 3,
-        borderStyle: "dashed",
-      }}
-    >
+    <>
       <Typography variant="h5" gutterBottom>
         New HealthCheck Entry
       </Typography>
-
+      {error && (
+        <Typography color="error" sx={{ mb: 2 }}>
+          {error}
+        </Typography>
+      )}
       <Box
         component="form"
         onSubmit={handleSubmit}
@@ -102,7 +119,7 @@ const AddEntryForm = ({ patientId, onCancel, onSuccess }: Props) => {
           </Button>
         </Box>
       </Box>
-    </Paper>
+    </>
   );
 };
 

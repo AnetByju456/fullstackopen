@@ -3,10 +3,19 @@ import { useParams } from "react-router-dom";
 import axios from "axios";
 import MaleIcon from "@mui/icons-material/Male";
 import FemaleIcon from "@mui/icons-material/Female";
-import { Typography, Paper, Box, Button } from "@mui/material";
+import {
+  Typography,
+  Paper,
+  Box,
+  Button,
+  Modal,
+  Card,
+  CardContent,
+} from "@mui/material";
 import type { Patient, Diagnosis } from "../types";
 import EntryDetails from "./EntryDetails";
 import AddEntryForm from "./AddEntryForm";
+import { apiBaseUrl } from "./../constants";
 interface Props {
   diagnoses: Record<string, Diagnosis>;
 }
@@ -16,15 +25,15 @@ const PatientPage = ({ diagnoses }: Props) => {
   const [showForm, setShowForm] = useState(false);
   const [patient, setPatient] = useState<Patient>();
 
+  const fetchPatient = async () => {
+    if (!id) return;
+
+    const { data } = await axios.get<Patient>(`${apiBaseUrl}/patients/${id}`);
+
+    setPatient(data);
+  };
+
   useEffect(() => {
-    const fetchPatient = async () => {
-      const { data } = await axios.get<Patient>(
-        `http://localhost:3001/api/patients/${id}`,
-      );
-
-      setPatient(data);
-    };
-
     void fetchPatient();
   }, [id]);
 
@@ -64,23 +73,42 @@ const PatientPage = ({ diagnoses }: Props) => {
         ))}
       </Paper>
 
-      {showForm ? (
-        <AddEntryForm
-          patientId={patient.id}
-          onCancel={() => setShowForm(false)}
-          onSuccess={() => {
-            setShowForm(false);
-          }}
-        />
-      ) : (
-        <Button
-          variant="contained"
-          sx={{ mt: 2 }}
-          onClick={() => setShowForm(true)}
-        >
-          ADD NEW ENTRY
-        </Button>
-      )}
+      <Button
+  variant="contained"
+  sx={{ mt: 2 }}
+  onClick={() => setShowForm(true)}
+>
+  Add Entry
+</Button>
+
+<Modal
+  open={showForm}
+  onClose={() => setShowForm(false)}
+>
+  <Card
+    sx={{
+      width: 700,
+      maxWidth: "90%",
+      position: "absolute",
+      top: "50%",
+      left: "50%",
+      transform: "translate(-50%, -50%)",
+      p: 2,
+      outline: "none"
+    }}
+  >
+    <CardContent>
+      <AddEntryForm
+        patientId={patient.id}
+        onCancel={() => setShowForm(false)}
+        onSuccess={() => {
+          setShowForm(false);
+          void fetchPatient();
+        }}
+      />
+    </CardContent>
+  </Card>
+</Modal>
     </Box>
   );
 };

@@ -25,30 +25,30 @@ router.get("/:id", (req, res) => {
 });
 
 router.post("/:id/entries", (req, res) => {
+  console.log(req.body);
   try {
     const newEntry = newEntrySchema.parse(req.body);
 
-    const addedEntry = patientService.addEntry(
-      req.params.id,
-      newEntry
-    );
+    const addedEntry = patientService.addEntry(req.params.id, newEntry);
 
     return res.json(addedEntry);
   } catch (error: unknown) {
     if (error instanceof ZodError) {
+      console.log(JSON.stringify(error.issues, null, 2));
+
       return res.status(400).json({
-        error: error.issues
+        error: error.issues,
       });
     }
 
     if (error instanceof Error) {
       return res.status(400).json({
-        error: error.message
+        error: error.message,
       });
     }
 
     return res.status(400).json({
-      error: "Invalid request"
+      error: "Invalid request",
     });
   }
 });
