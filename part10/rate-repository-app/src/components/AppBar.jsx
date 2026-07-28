@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   tabContainer: {
     flexDirection: "row",
     paddingHorizontal: 15,
-    paddingBottom: 15,
+    
   },
 });
 
