@@ -8,7 +8,7 @@ const theme = {
   },
   fontSizes: {
     body: 20,
-    subheading: 30,
+    subheading: 20,
   },
   fonts: {
     main: 'Atlas',

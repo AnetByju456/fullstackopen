@@ -8,28 +8,32 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.appBar,
     paddingHorizontal: 15,
     paddingBottom: 20,
-    height: 90,          
-    justifyContent: 'flex-end',
+    height: 90,
+    justifyContent: "flex-end",
   },
   tab: {
     paddingVertical: 15,
-    paddingBottom : 0,
+    paddingBottom: 0,
   },
   tabText: {
     color: theme.colors.textPrimary,
     fontSize: theme.fontSizes.subheading,
     fontWeight: theme.fontWeights.bold,
   },
+  tabContainer: {
+    flexDirection: "row",
+    paddingHorizontal: 15,
+    paddingBottom: 15,
+  },
 });
 
 const AppBar = () => {
   return (
     <View style={styles.container}>
-      {
-        
-          <AppBarTab text="Repositories" />
-        
-      }
+      <View style={styles.tabContainer}>
+        <AppBarTab text="Repositories" to="/" />
+        <AppBarTab text="Sign in" to="/signin" />
+      </View>
     </View>
   );
 };
