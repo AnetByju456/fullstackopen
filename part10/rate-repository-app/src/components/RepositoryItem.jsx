@@ -1,16 +1,90 @@
-import { View, Text } from 'react-native';
+import { View, Image, StyleSheet } from "react-native";
+import Text from "./Text";
+import theme from "../theme";
 
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: "white",
+    padding: 15,
+  },
+
+  topContainer: {
+    flexDirection: "row",
+  },
+
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 5,
+    marginRight: 15,
+  },
+
+  infoContainer: {
+    flex: 1,
+  },
+
+  languageContainer: {
+    alignSelf: "flex-start",
+    backgroundColor: theme.colors.primary,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 4,
+    marginTop: 5,
+  },
+
+  statsContainer: {
+    flexDirection: "row",
+    justifyContent: "space-around",
+    marginTop: 15,
+    color : "#0000",
+  },
+
+  statItem: {
+    alignItems: "center",
+  },
+});
+
+const formatCount = (count) => {
+  if (count >= 1000) {
+    return `${(count / 1000).toFixed(1)}k`;
+  }
+
+  return count.toString();
+};
+
+const StatItem = ({ label, value }) => (
+  <View style={styles.statItem}>
+    <Text fontWeight="bold" color="textBlack">{value}</Text>
+
+    <Text color="textSecondary">{label}</Text>
+  </View>
+);
 const RepositoryItem = ({ item }) => {
   return (
-    <View>
-      <Text>Fullname : {item.fullName}</Text>
-      <Text>Description : {item.description}</Text>
-      <Text>Language : {item.language}</Text>
+    <View style={styles.container}>
+      <View style={styles.topContainer}>
+        <Image style={styles.avatar} source={{ uri: item.ownerAvatarUrl }} />
 
-      <Text>Stars: {item.stargazersCount}</Text>
-      <Text>Forks: {item.forksCount}</Text>
-      <Text>Reviews: {item.reviewCount}</Text>
-      <Text>Rating: {item.ratingAverage}</Text>
+        <View style={styles.infoContainer}>
+          <Text fontWeight="bold" color="textBlack">{item.fullName}</Text>
+
+          <Text color="textSecondary">{item.description}</Text>
+
+          <View style={styles.languageContainer}>
+            <Text color="textPrimary">{item.language}</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.statsContainer}>
+        <StatItem label="Stars" value={formatCount(item.stargazersCount)} />
+
+        <StatItem label="Forks" value={formatCount(item.forksCount)} />
+
+        <StatItem label="Reviews" value={formatCount(item.reviewCount)} />
+
+        <StatItem label="Rating" value={formatCount(item.ratingAverage)} />
+      </View>
     </View>
   );
 };

@@ -2,15 +2,16 @@ const theme = {
   colors: {
     textPrimary: '#dae7f5',
     textSecondary: '#586069',
+    textBlack : "#000000",
     primary: '#0366d6',
     appBar: '#252e34',
   },
   fontSizes: {
-    body: 14,
-    subheading: 18,
+    body: 20,
+    subheading: 30,
   },
   fonts: {
-    main: 'System',
+    main: 'Atlas',
   },
   fontWeights: {
     normal: '400',
