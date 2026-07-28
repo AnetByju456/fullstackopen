@@ -14,7 +14,7 @@ const theme = {
   },
   fontWeights: {
     normal: '400',
-    bold: '700',
+    bold: '900',
   },
 };
 
