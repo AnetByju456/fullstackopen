@@ -2,15 +2,16 @@ import { View, TextInput, Pressable, StyleSheet } from "react-native";
 import { useFormik } from "formik";
 import Text from "./Text";
 import theme from "../theme";
+import * as yup from "yup";
 
 const styles = StyleSheet.create({
   container: {
     padding: 100,
     backgroundColor: "#f7fbfc",
     margin: 15,
-  borderWidth: 1,
-  borderColor: "#c0d5ee",
-  borderRadius: 5,
+    borderWidth: 1,
+    borderColor: "#c0d5ee",
+    borderRadius: 5,
   },
   input: {
     borderWidth: 1,
@@ -25,7 +26,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 5,
   },
-  
+  invalidInput: {
+    borderColor: "#d73a4a",
+  },
+  errorText: {
+    color: "#d73a4a",
+    marginBottom: 10,
+  },
 });
 
 const initialValues = {
@@ -36,29 +43,52 @@ const initialValues = {
 const onSubmit = (values) => {
   console.log(values);
 };
+const validationSchema = yup.object().shape({
+  username: yup.string().required("Username is required"),
+
+  password: yup.string().required("Password is required"),
+});
 
 const SignIn = () => {
   const formik = useFormik({
     initialValues,
+    validationSchema,
     onSubmit,
   });
 
   return (
     <View style={styles.container}>
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          formik.touched.username &&
+            formik.errors.username &&
+            styles.invalidInput,
+        ]}
         placeholder="Username"
         value={formik.values.username}
         onChangeText={formik.handleChange("username")}
+        onBlur={formik.handleBlur("username")}
       />
-
+      {formik.touched.username && formik.errors.username && (
+        <Text style={styles.errorText}>{formik.errors.username}</Text>
+      )}
       <TextInput
-        style={styles.input}
+        style={[
+          styles.input,
+          formik.touched.password &&
+            formik.errors.password &&
+            styles.invalidInput,
+        ]}
         placeholder="Password"
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
         secureTextEntry
+        onBlur={formik.handleBlur("password")}
       />
+      {formik.touched.password && formik.errors.password && (
+        <Text style={styles.errorText}>{formik.errors.password}</Text>
+      )}
 
       <Pressable style={styles.button} onPress={formik.handleSubmit}>
         <Text fontWeight="bold" color="textPrimary">
