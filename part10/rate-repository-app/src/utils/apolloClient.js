@@ -1,14 +1,12 @@
 import { ApolloClient, HttpLink, InMemoryCache } from '@apollo/client';
-
+console.log(process.env.EXPO_PUBLIC_APOLLO_URI);
 const httpLink = new HttpLink({
-  uri: 'http://10.61.190.149:4000/graphql',
+  uri: process.env.EXPO_PUBLIC_APOLLO_URI,
 });
 
-const createApolloClient = () => {
-  return new ApolloClient({
+const createApolloClient = () =>
+  new ApolloClient({
     link: httpLink,
     cache: new InMemoryCache(),
   });
-};
-
 export default createApolloClient;
