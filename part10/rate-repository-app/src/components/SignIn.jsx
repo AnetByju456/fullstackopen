@@ -4,6 +4,7 @@ import Text from "./Text";
 import theme from "../theme";
 import * as yup from "yup";
 import useSignIn from "../hooks/useSignIn";
+import { useNavigate } from 'react-router-native';
 
 const styles = StyleSheet.create({
   container: {
@@ -49,20 +50,21 @@ const validationSchema = yup.object().shape({
 
 const SignIn = () => {
   const [signIn] = useSignIn();
+  const navigate = useNavigate();
   const onSubmit = async (values) => {
-    const { username, password } = values;
+  const { username, password } = values;
 
-    try {
-      const { data } = await signIn({
-        username,
-        password,
-      });
+  try {
+    await signIn({
+      username,
+      password,
+    });
 
-      console.log(data);
-    } catch (e) {
-      console.log(e);
-    }
-  };
+    navigate('/');
+  } catch (e) {
+    console.log(e);
+  }
+};
   const formik = useFormik({
     initialValues,
     validationSchema,
