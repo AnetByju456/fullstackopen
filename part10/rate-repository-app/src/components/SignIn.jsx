@@ -4,7 +4,7 @@ import Text from "./Text";
 import theme from "../theme";
 import * as yup from "yup";
 import useSignIn from "../hooks/useSignIn";
-import { useNavigate } from 'react-router-native';
+import { useNavigate } from "react-router-native";
 
 const styles = StyleSheet.create({
   container: {
@@ -44,27 +44,10 @@ const initialValues = {
 
 const validationSchema = yup.object().shape({
   username: yup.string().required("Username is required"),
-
   password: yup.string().required("Password is required"),
 });
 
-const SignIn = () => {
-  const [signIn] = useSignIn();
-  const navigate = useNavigate();
-  const onSubmit = async (values) => {
-  const { username, password } = values;
-
-  try {
-    await signIn({
-      username,
-      password,
-    });
-
-    navigate('/');
-  } catch (e) {
-    console.log(e);
-  }
-};
+export const SignInContainer = ({ onSubmit }) => {
   const formik = useFormik({
     initialValues,
     validationSchema,
@@ -74,6 +57,7 @@ const SignIn = () => {
   return (
     <View style={styles.container}>
       <TextInput
+        testID="usernameField"
         style={[
           styles.input,
           formik.touched.username &&
@@ -85,10 +69,15 @@ const SignIn = () => {
         onChangeText={formik.handleChange("username")}
         onBlur={formik.handleBlur("username")}
       />
+
       {formik.touched.username && formik.errors.username && (
-        <Text style={styles.errorText}>{formik.errors.username}</Text>
+        <Text style={styles.errorText}>
+          {formik.errors.username}
+        </Text>
       )}
+
       <TextInput
+        testID="passwordField"
         style={[
           styles.input,
           formik.touched.password &&
@@ -98,20 +87,43 @@ const SignIn = () => {
         placeholder="Password"
         value={formik.values.password}
         onChangeText={formik.handleChange("password")}
-        secureTextEntry
         onBlur={formik.handleBlur("password")}
+        secureTextEntry
       />
+
       {formik.touched.password && formik.errors.password && (
-        <Text style={styles.errorText}>{formik.errors.password}</Text>
+        <Text style={styles.errorText}>
+          {formik.errors.password}
+        </Text>
       )}
 
-      <Pressable style={styles.button} onPress={formik.handleSubmit}>
+      <Pressable
+        testID="submitButton"
+        style={styles.button}
+        onPress={formik.handleSubmit}
+      >
         <Text fontWeight="bold" color="textPrimary">
           Sign in
         </Text>
       </Pressable>
     </View>
   );
+};
+
+const SignIn = () => {
+  const [signIn] = useSignIn();
+  const navigate = useNavigate();
+
+  const onSubmit = async (values) => {
+    try {
+      await signIn(values);
+      navigate("/");
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  return <SignInContainer onSubmit={onSubmit} />;
 };
 
 export default SignIn;
