@@ -33,10 +33,24 @@ export const GET_REPOSITORY = gql`
       reviewCount
       ownerAvatarUrl
       url
+
+      reviews {
+        edges {
+          node {
+            id
+            rating
+            text
+            createdAt
+            user {
+              id
+              username
+            }
+          }
+        }
+      }
     }
   }
 `;
-
 export const ME = gql`
   query {
     me {
