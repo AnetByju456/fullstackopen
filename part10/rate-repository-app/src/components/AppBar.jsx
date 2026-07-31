@@ -49,8 +49,13 @@ const AppBar = () => {
           showsHorizontalScrollIndicator={false}
         >
           <AppBarTab text="Repositories" to="/" />
+          <AppBarTab to="/create-review">Create a review</AppBarTab>
           {isSignedIn ? (
-            <AppBarTab text="Sign out" onPress={signOut} />
+            <>
+              <AppBarTab text="Create a review" to="/create-review" />
+
+              <AppBarTab text="Sign out" onPress={signOut} />
+            </>
           ) : (
             <AppBarTab text="Sign in" to="/signin" />
           )}

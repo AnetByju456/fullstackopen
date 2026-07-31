@@ -26,7 +26,7 @@ const RepositoryInfo = () => {
 
   return (
     <FlatList
-      data={reviews}
+      data={repository.reviews.edges.map(edge => edge.node)}
       ItemSeparatorComponent={ItemSeparator}
       keyExtractor={(item) => item.id}
       renderItem={({ item }) => <ReviewItem review={item} />}

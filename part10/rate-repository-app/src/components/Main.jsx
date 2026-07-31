@@ -4,6 +4,7 @@ import RepositoryInfo from "./RepositoryInfo";
 import RepositoryList from "./RepositoryList";
 import AppBar from "./AppBar";
 import theme from "../theme";
+import CreateReview from "./CreateReview";
 import SignIn from "./SignIn";
 
 const styles = StyleSheet.create({
@@ -21,6 +22,7 @@ const Main = () => {
         <Route path="/" element={<RepositoryList />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/repository/:id" element={<RepositoryInfo />} />
+        <Route path="/create-review" element={<CreateReview />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </View>
