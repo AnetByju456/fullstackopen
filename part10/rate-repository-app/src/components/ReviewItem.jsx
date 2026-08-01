@@ -4,7 +4,6 @@ import { format } from "date-fns";
 import Text from "./Text";
 import theme from "../theme";
 
-
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
@@ -32,7 +31,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const ReviewItem = ({ review }) => {
+const ReviewItem = ({ review, showRepository = false }) => {
   return (
     <View style={styles.container}>
       <View style={styles.ratingContainer}>
@@ -43,7 +42,7 @@ const ReviewItem = ({ review }) => {
 
       <View style={styles.content}>
         <Text fontWeight="bold" color="textBlack">
-          {review.user.username}
+          {showRepository ? review.repository.fullName : review.user.username}
         </Text>
 
         <Text color="textSecondary" style={styles.date}>

@@ -1,4 +1,4 @@
-import { FlatList, View, StyleSheet, Pressable, TextInput } from "react-native";
+import {FlatList,View,StyleSheet,Pressable,TextInput,TouchableOpacity,Text} from "react-native";
 import { useNavigate } from "react-router-native";
 import { useState } from "react";
 import RepositoryItem from "./RepositoryItem";
@@ -18,16 +18,38 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
   },
 
-  searchInput: {
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#0c192d",
-    borderRadius: 10,
-    paddingHorizontal: 25,
-    paddingVertical: 12,
-    fontSize: 16,
-    marginBottom: 12,
-  },
+  searchContainer: {
+  position: "relative",
+  marginHorizontal: 15,
+  marginTop: 15,
+  marginBottom: 10,
+},
+
+searchInput: {
+  backgroundColor: "#fff",
+  borderWidth: 1,
+  borderColor: "#d1d5da",
+  borderRadius: 10,
+  paddingVertical: 14,
+  paddingHorizontal: 16,
+  paddingRight: 45,
+  fontSize: 16,
+},
+
+clearButton: {
+  position: "absolute",
+  right: 15,
+  top: 0,
+  bottom: 0,
+  justifyContent: "center",
+  alignItems: "center",
+},
+
+clearButtonText: {
+  fontSize: 20,
+  color: "#666",
+  fontWeight: "bold",
+},
 
   pickerContainer: {
     backgroundColor: "#eae8e8",
@@ -75,20 +97,24 @@ export const RepositoryListContainer = ({
       ItemSeparatorComponent={ItemSeparator}
       ListHeaderComponent={
         <View style={styles.pickerContainer}>
-          <TextInput
-            style={{
-              backgroundColor: "white",
-              margin: 10,
-              padding: 12,
-              borderRadius: 5,
-              borderWidth: 1,
-              borderColor: "#d1d5da",
-              fontSize: 16,
-            }}
-            placeholder="Search repositories"
-            value={searchKeyword}
-            onChangeText={setSearchKeyword}
-          />
+          <View style={styles.searchContainer}>
+  <TextInput
+    style={styles.searchInput}
+    placeholder="Search repositories..."
+    placeholderTextColor="#888"
+    value={searchKeyword}
+    onChangeText={setSearchKeyword}
+  />
+
+  {searchKeyword.length > 0 && (
+    <TouchableOpacity
+      style={styles.clearButton}
+      onPress={() => setSearchKeyword("")}
+    >
+      <Text style={styles.clearButtonText}>✕</Text>
+    </TouchableOpacity>
+  )}
+</View>
           <Picker
             style={styles.picker}
             selectedValue={`${order.orderBy}-${order.orderDirection}`}

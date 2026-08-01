@@ -7,7 +7,7 @@ import theme from "../theme";
 import CreateReview from "./CreateReview";
 import SignIn from "./SignIn";
 import SignUp from "./SignUp";
-
+import MyReviews from "./MyReviews";
 const styles = StyleSheet.create({
   container: {
     backgroundColor: theme.colors.mainBackground,
@@ -25,6 +25,7 @@ const Main = () => {
         <Route path="/repository/:id" element={<RepositoryInfo />} />
         <Route path="/create-review" element={<CreateReview />} />
         <Route path="/signup" element={<SignUp />} />
+        <Route path="/my-reviews" element={<MyReviews />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </View>

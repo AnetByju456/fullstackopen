@@ -60,10 +60,31 @@ export const GET_REPOSITORY = gql`
   }
 `;
 export const ME = gql`
-  query {
+  query Me($includeReviews: Boolean = false) {
     me {
       id
       username
+
+      reviews @include(if: $includeReviews) {
+        edges {
+          node {
+            id
+            rating
+            text
+            createdAt
+
+            repository {
+              id
+              fullName
+            }
+
+            user {
+              id
+              username
+            }
+          }
+        }
+      }
     }
   }
 `;

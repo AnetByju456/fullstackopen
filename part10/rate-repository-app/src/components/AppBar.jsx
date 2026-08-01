@@ -54,11 +54,14 @@ const AppBar = () => {
             <>
               <AppBarTab text="Create a review" to="/create-review" />
 
+              <AppBarTab text="My reviews" to="/my-reviews" />
+
               <AppBarTab text="Sign out" onPress={signOut} />
             </>
           ) : (
             <>
               <AppBarTab text="Sign in" to="/signin" />
+
               <AppBarTab text="Sign up" to="/signup" />
             </>
           )}
