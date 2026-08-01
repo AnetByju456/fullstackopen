@@ -1,4 +1,12 @@
-import {FlatList,View,StyleSheet,Pressable,TextInput,TouchableOpacity,Text} from "react-native";
+import {
+  FlatList,
+  View,
+  StyleSheet,
+  Pressable,
+  TextInput,
+  TouchableOpacity,
+  Text,
+} from "react-native";
 import { useNavigate } from "react-router-native";
 import { useState } from "react";
 import RepositoryItem from "./RepositoryItem";
@@ -19,37 +27,37 @@ const styles = StyleSheet.create({
   },
 
   searchContainer: {
-  position: "relative",
-  marginHorizontal: 15,
-  marginTop: 15,
-  marginBottom: 10,
-},
+    position: "relative",
+    marginHorizontal: 15,
+    marginTop: 15,
+    marginBottom: 10,
+  },
 
-searchInput: {
-  backgroundColor: "#fff",
-  borderWidth: 1,
-  borderColor: "#d1d5da",
-  borderRadius: 10,
-  paddingVertical: 14,
-  paddingHorizontal: 16,
-  paddingRight: 45,
-  fontSize: 16,
-},
+  searchInput: {
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#d1d5da",
+    borderRadius: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    paddingRight: 45,
+    fontSize: 16,
+  },
 
-clearButton: {
-  position: "absolute",
-  right: 15,
-  top: 0,
-  bottom: 0,
-  justifyContent: "center",
-  alignItems: "center",
-},
+  clearButton: {
+    position: "absolute",
+    right: 15,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
-clearButtonText: {
-  fontSize: 20,
-  color: "#666",
-  fontWeight: "bold",
-},
+  clearButtonText: {
+    fontSize: 20,
+    color: "#666",
+    fontWeight: "bold",
+  },
 
   pickerContainer: {
     backgroundColor: "#eae8e8",
@@ -86,6 +94,7 @@ export const RepositoryListContainer = ({
   searchKeyword,
   setSearchKeyword,
   navigate,
+  onEndReached,
 }) => {
   const repositoryNodes = repositories
     ? repositories.edges.map((edge) => edge.node)
@@ -98,23 +107,23 @@ export const RepositoryListContainer = ({
       ListHeaderComponent={
         <View style={styles.pickerContainer}>
           <View style={styles.searchContainer}>
-  <TextInput
-    style={styles.searchInput}
-    placeholder="Search repositories..."
-    placeholderTextColor="#888"
-    value={searchKeyword}
-    onChangeText={setSearchKeyword}
-  />
+            <TextInput
+              style={styles.searchInput}
+              placeholder="Search repositories..."
+              placeholderTextColor="#888"
+              value={searchKeyword}
+              onChangeText={setSearchKeyword}
+            />
 
-  {searchKeyword.length > 0 && (
-    <TouchableOpacity
-      style={styles.clearButton}
-      onPress={() => setSearchKeyword("")}
-    >
-      <Text style={styles.clearButtonText}>✕</Text>
-    </TouchableOpacity>
-  )}
-</View>
+            {searchKeyword.length > 0 && (
+              <TouchableOpacity
+                style={styles.clearButton}
+                onPress={() => setSearchKeyword("")}
+              >
+                <Text style={styles.clearButtonText}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
           <Picker
             style={styles.picker}
             selectedValue={`${order.orderBy}-${order.orderDirection}`}
@@ -162,6 +171,8 @@ export const RepositoryListContainer = ({
           <RepositoryItem item={item} />
         </Pressable>
       )}
+      onEndReached={onEndReached}
+      onEndReachedThreshold={0.5}
       keyExtractor={(item) => item.id}
     />
   );
@@ -170,15 +181,17 @@ export const RepositoryListContainer = ({
 const RepositoryList = () => {
   const [searchKeyword, setSearchKeyword] = useState("");
   const [debouncedSearchKeyword] = useDebounce(searchKeyword, 500);
+
   const [order, setOrder] = useState({
     orderBy: "CREATED_AT",
     orderDirection: "DESC",
   });
 
-  const { repositories } = useRepositories({
-    ...order,
-    searchKeyword: debouncedSearchKeyword,
-  });
+  const { repositories, fetchMore } = useRepositories({
+  first: 5,
+  ...order,
+  searchKeyword: debouncedSearchKeyword,
+});
   const navigate = useNavigate();
 
   return (
@@ -189,6 +202,7 @@ const RepositoryList = () => {
       searchKeyword={searchKeyword}
       setSearchKeyword={setSearchKeyword}
       navigate={navigate}
+      onEndReached={fetchMore}
     />
   );
 };
